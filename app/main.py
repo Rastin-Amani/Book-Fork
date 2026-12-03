@@ -124,6 +124,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(settings_pages.router)
     app.include_router(billing.router)
     app.include_router(billing.webhook_router)
+    app.include_router(billing.return_router)
     app.include_router(admin.router)
 
     _register_exception_handlers(app)

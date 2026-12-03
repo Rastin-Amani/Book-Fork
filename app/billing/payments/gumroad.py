@@ -108,6 +108,7 @@ class GumroadProvider:
             raise UpstreamError("The invoice amount must be positive.")
         params = [
             ("wanted", "true"),
+            ("reference", request.correlation_token),
             ("email", request.customer_email),
             (self._custom_field_name, request.correlation_token),
             ("price", _major_units(request.amount_usd)),
@@ -184,15 +185,18 @@ class GumroadProvider:
             raise InvalidWebhookError()
 
         lowered = {key.lower(): value for key, value in headers.items()}
-        content_type = lowered.get("content-type", "").lower()
-        if "application/x-www-form-urlencoded" not in content_type:
-            raise WebhookPayloadError("The webhook must be form-encoded.")
-
         signature = lowered.get("x-gumroad-signature", "").strip()
         if signature:
             self._verify_ping_signature(raw_body, signature)
 
-        fields = _parse_form(raw_body)
+        content_type = lowered.get("content-type", "").lower()
+        if "application/json" in content_type:
+            fields = _parse_json(raw_body)
+        elif "application/x-www-form-urlencoded" in content_type:
+            fields = _parse_form(raw_body)
+        else:
+            raise WebhookPayloadError("The webhook must be form-encoded or JSON.")
+
         kind = _event_kind(fields)
         sale_id = _text(fields.get("sale_id"))
         subscription_id = _text(fields.get("subscription_id"))
@@ -361,6 +365,16 @@ def _subscription(record: Mapping[str, Any]) -> ProviderSubscription:
         user_requested_cancellation_at=_datetime(record.get("user_requested_cancellation_at")),
         raw=dict(record),
     )
+
+
+def _parse_json(raw_body: bytes) -> dict[str, Any]:
+    try:
+        data = json.loads(raw_body.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise WebhookPayloadError("The webhook payload is not valid JSON.") from exc
+    if not isinstance(data, dict) or not data:
+        raise WebhookPayloadError("The webhook payload is empty.")
+    return {str(key): value for key, value in data.items()}
 
 
 def _parse_form(raw_body: bytes) -> dict[str, Any]:

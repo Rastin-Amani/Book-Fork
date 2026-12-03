@@ -153,16 +153,20 @@ of silently falling back to client-writable records.
    `Application Checkout Reference` (or change `GUMROAD_CUSTOM_FIELD_NAME` to
    match). The field may be hidden/optional; it only needs to exist so the URL
    parameter is stored on the sale.
-3. Copy the product **id** and **permalink**.
-4. Create a Gumroad API application and generate an access token with
+3. Put one line in the product **Content** linking to
+   `https://<your-host>/billing/return` and set the receipt button label with
+   `custom_view_content_button_text`. Gumroad has no post-purchase redirect;
+   the ping activates the plan whether or not the buyer follows that link.
+4. Copy the product **id** and **permalink**.
+5. Create a Gumroad API application and generate an access token with
    `view_sales` (required to read sales and subscribe to them). The same token
    is used for authoritative lookups.
-5. Generate a local secret: `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+6. Generate a local secret: `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
    Set it as `GUMROAD_WEBHOOK_SECRET`.
-6. Set `BILLING_ENABLED=true`, `PAYMENT_PROVIDER=gumroad`, the four
+7. Set `BILLING_ENABLED=true`, `PAYMENT_PROVIDER=gumroad`, the four
    `GUMROAD_*` product/token values, `GUMROAD_WEBHOOK_SECRET`, and
    `POCKETBASE_SERVICE_CREDENTIAL`.
-7. Register resource subscriptions for the token (one call per resource):
+8. Register resource subscriptions for the token (one call per resource):
    `sale`, `refund`, `dispute`, `dispute_won`, `cancellation`,
    `subscription_updated`, `subscription_ended`, `subscription_restarted`:
 
@@ -179,11 +183,11 @@ of silently falling back to client-writable records.
    rotate the secret (and re-register the subscriptions) if it leaks. Optionally
    also set a Ping URL (account settings) — pings are signed only if signing is
    enabled there, and Book Fork verifies `X-Gumroad-Signature` when present.
-8. Run migrations (`pocketbase migrate`) and seed (`make seed`).
-9. Make a real test purchase in staging with the smallest amount. Confirm the
-   invoice reaches `paid`, the job reaches `queued`, and the success message
-   appears only after the API verification. Then refund it and confirm the
-   invoice reaches `refunded` while the delivered book stays available.
+9. Run migrations (`pocketbase migrate`) and seed (`make seed`).
+10. Make a real test purchase in staging with the smallest amount. Confirm the
+    invoice reaches `paid`, the job reaches `queued`, and the success message
+    appears only after the API verification. Then refund it and confirm the
+    invoice reaches `refunded` while the delivered book stays available.
 
 If the custom field does not appear on the sale, stop and fix the product
 configuration; do not "fix" matching by email or amount.
@@ -192,8 +196,9 @@ configuration; do not "fix" matching by email or amount.
 
 `app/billing/payments/gumroad.py` uses only documented endpoints:
 
-- Checkout: `https://gumroad.com/l/<permalink>?wanted=true&email=...&price=...&Application%20Checkout%20Reference=<token>`.
-  `wanted=true` opens checkout directly; `price` is in major units for a
+- Checkout: `https://gumroad.com/l/<permalink>?wanted=true&reference=<token>&email=...&price=...&Application%20Checkout%20Reference=<token>`.
+  `wanted=true` opens checkout directly; `reference` and the custom field both
+  carry the correlation token; `price` is in major units for a
   pay-what-you-want product. The URL is rejected unless it is `https` on
   `gumroad.com` (or a subdomain) under `/l/`.
 - Sale: `GET /v2/sales/:id`; amount fields are integers in **USD cents**
@@ -208,8 +213,9 @@ configuration; do not "fix" matching by email or amount.
 
 `POST /api/webhooks/gumroad` is the only unauthenticated billing route. It:
 
-1. Requires `application/x-www-form-urlencoded` (415 otherwise).
-2. Rejects payloads over 256 KB (413), streaming with a hard bound because
+1. Requires `application/x-www-form-urlencoded` or `application/json`
+   (415 otherwise).
+2. Rejects payloads over 64 KB (413), streaming with a hard bound because
    `Content-Length` is advisory.
 3. Requires `?secret=` equal to `GUMROAD_WEBHOOK_SECRET` in constant time
    (401 otherwise). If a signed Ping carries `X-Gumroad-Signature`, the
@@ -225,12 +231,14 @@ configuration; do not "fix" matching by email or amount.
    product, amount, refund, dispute or subscription state.
 
 Return codes: `2xx` for accepted/duplicate/unknown-invoice deliveries (so
-Gumroad stops retrying), `400` malformed payload, `401` bad secret/signature,
-`413` too large, `415` wrong content type, `500` temporary storage/provider
-failure (Gumroad retries), `503` billing not configured.
+Gumroad stops retrying; an unknown reference is stored with an error string),
+`400` malformed payload, `401` bad secret/signature, `413` too large, `415`
+wrong content type, `500` temporary storage failure (Gumroad retries), `503`
+when the Gumroad API is unreachable or billing is not configured.
 
 **The return URL is never trusted.** It may show a "pending" screen; success is
-shown only after the sale is verified.
+shown only after the sale is verified. `/billing/return` is a plain redirect to
+the signed-in billing page and grants nothing by itself.
 
 ## 8. Reconciliation, refunds, disputes, subscriptions
 

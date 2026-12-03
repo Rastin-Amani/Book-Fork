@@ -109,6 +109,7 @@ async def test_checkout_url_carries_email_price_and_custom_field() -> None:
     assert parts.hostname == "gumroad.com"
     assert parts.path == f"/l/{PERMALINK}"
     assert query["wanted"] == ["true"]
+    assert query["reference"] == ["token-1"]
     assert query["email"] == ["reader@example.com"]
     assert query["price"] == ["7.00"]
     assert query[FIELD] == ["token-1"]
@@ -155,6 +156,23 @@ def test_valid_ping_is_parsed_without_trusting_url_params() -> None:
     assert notification.sale_id == "sale-1"
     assert notification.invoice_reference == "token-1"
     assert notification.event_key == "sale:sale-1"
+
+
+def test_json_ping_is_accepted() -> None:
+    provider = _provider()
+    body = json.dumps(
+        {
+            "sale_id": "sale-1",
+            "product_id": PRODUCT,
+            "custom_fields": {FIELD: "token-1"},
+        }
+    ).encode()
+
+    notification = provider.verify_webhook(body, _headers("application/json"), SECRET)
+
+    assert notification.kind is ProviderEventKind.SALE
+    assert notification.sale_id == "sale-1"
+    assert notification.invoice_reference == "token-1"
 
 
 def test_custom_fields_may_arrive_as_a_literal_string() -> None:
@@ -240,10 +258,10 @@ def test_wrong_callback_secret_is_refused() -> None:
         provider.verify_webhook(_form(sale_id="sale-1"), _headers(), None)
 
 
-def test_non_form_content_type_is_refused() -> None:
+def test_non_form_or_json_content_type_is_refused() -> None:
     provider = _provider()
     with pytest.raises(WebhookPayloadError):
-        provider.verify_webhook(b'{"sale_id": "sale-1"}', _headers("application/json"), SECRET)
+        provider.verify_webhook(b'{"sale_id": "sale-1"}', _headers("text/plain"), SECRET)
 
 
 def test_sale_event_without_sale_id_is_refused() -> None:

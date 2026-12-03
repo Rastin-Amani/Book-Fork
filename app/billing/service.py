@@ -343,7 +343,7 @@ class BillingService:
                 sale_id=notification.sale_id,
                 subscription_id=notification.subscription_id,
             )
-            await self._mark_processed(event.id)
+            await self._mark_processed(event.id, error="No invoice matches this notification.")
             return
 
         try:
@@ -694,10 +694,14 @@ class BillingService:
             invoice.id, {"correlation_token": secrets.token_urlsafe(32)}
         )
 
-    async def _mark_processed(self, event_id: str) -> None:
+    async def _mark_processed(self, event_id: str, *, error: str | None = None) -> None:
         await self._events.update(
             event_id,
-            {"processed": True, "processed_at": datetime.now(UTC).isoformat(), "error": None},
+            {
+                "processed": True,
+                "processed_at": datetime.now(UTC).isoformat(),
+                "error": error,
+            },
         )
 
     async def _reload(self, invoice_id: str) -> BillingInvoice:

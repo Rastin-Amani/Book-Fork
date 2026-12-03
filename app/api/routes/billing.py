@@ -39,8 +39,15 @@ from app.web.templating import render
 
 router = APIRouter(prefix="/app/settings/billing", tags=["billing"])
 webhook_router = APIRouter(prefix="/api/webhooks", tags=["billing"])
+return_router = APIRouter(tags=["billing"])
 
-_WEBHOOK_MAX_BYTES = 256 * 1024
+_WEBHOOK_MAX_BYTES = 64 * 1024
+
+
+@return_router.get("/billing/return")
+async def billing_return() -> Response:
+    """Landing page for the receipt link; it never activates anything itself."""
+    return RedirectResponse("/app/settings/billing", status_code=303)
 
 
 @router.get("")
@@ -206,7 +213,10 @@ async def invoice_reconcile(
 async def gumroad_webhook(request: Request) -> Response:
     ctx = get_ctx(request)
     content_type = request.headers.get("content-type", "").lower()
-    if "application/x-www-form-urlencoded" not in content_type:
+    if not any(
+        supported in content_type
+        for supported in ("application/x-www-form-urlencoded", "application/json")
+    ):
         return JSONResponse({"message": "Unsupported content type."}, status_code=415)
     content_length = request.headers.get("content-length")
     if content_length and content_length.isdigit() and int(content_length) > _WEBHOOK_MAX_BYTES:
@@ -240,8 +250,11 @@ async def gumroad_webhook(request: Request) -> Response:
         return JSONResponse({"message": "Invalid payload."}, status_code=400)
     except ConfigurationError:
         return JSONResponse({"message": "Billing is not configured."}, status_code=503)
+    except UpstreamError:
+        # The provider API is unreachable: let Gumroad retry the delivery.
+        return JSONResponse({"message": "Payment provider unavailable."}, status_code=503)
     except BookForkError:
-        # A temporary storage/provider failure is retryable by Gumroad.
+        # A temporary storage failure is retryable by Gumroad.
         return JSONResponse({"message": "Temporary failure."}, status_code=500)
     return JSONResponse({"received": True})
 

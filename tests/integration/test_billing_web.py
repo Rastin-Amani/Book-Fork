@@ -11,6 +11,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 from app.config import Settings
+from app.exceptions import UpstreamError
 from app.main import create_app
 from app.repositories.pocketbase import PocketBaseClient
 from fastapi.testclient import TestClient
@@ -143,6 +144,16 @@ def test_invoice_page_hides_another_workspaces_invoice(
         assert page.status_code == 404
 
 
+def test_return_page_grants_nothing(settings: Settings, fake_pb: Any) -> None:
+    app = create_app(_billing_settings(settings))
+    with TestClient(app) as client:
+        response = client.get("/billing/return", follow_redirects=False)
+
+        assert response.status_code == 303
+        assert response.headers["location"] == "/app/settings/billing"
+        assert "billing_invoices" not in fake_pb.collections
+
+
 def test_webhook_requires_the_local_callback_secret(settings: Settings, fake_pb: Any) -> None:
     app = create_app(_billing_settings(settings))
     with TestClient(app) as client:
@@ -186,17 +197,28 @@ def test_webhook_records_a_valid_but_unknown_delivery(settings: Settings, fake_p
         event = next(iter(fake_pb.collections["billing_events"].values()))
         assert event["event_key"] == "sale:sale-1"
         assert event["processed"] is True
+        assert event["error"] == "No invoice matches this notification."
 
 
-def test_webhook_rejects_json_and_oversized_payloads(settings: Settings, fake_pb: Any) -> None:
+def test_webhook_accepts_json_and_rejects_oversized_payloads(
+    settings: Settings, fake_pb: Any
+) -> None:
     app = create_app(_billing_settings(settings))
     with TestClient(app) as client:
         _login(client, app, fake_pb)
-        json_response = client.post(
+        forged = client.post(
             "/api/webhooks/gumroad",
             json={"sale_id": "sale-1"},
         )
-        assert json_response.status_code == 415
+        assert forged.status_code == 401
+
+        json_response = client.post(
+            f"/api/webhooks/gumroad?secret={WEBHOOK_SECRET}",
+            json={"sale_id": "sale-1", "product_id": "prod-test", "resource_name": "sale"},
+        )
+        assert json_response.status_code == 200
+        event = next(iter(fake_pb.collections["billing_events"].values()))
+        assert event["event_key"] == "sale:sale-1"
 
         oversized = client.post(
             f"/api/webhooks/gumroad?secret={WEBHOOK_SECRET}",
@@ -204,3 +226,35 @@ def test_webhook_rejects_json_and_oversized_payloads(settings: Settings, fake_pb
             headers={"Content-Type": "application/x-www-form-urlencoded"},
         )
         assert oversized.status_code == 413
+
+
+def test_webhook_returns_503_when_the_provider_api_is_down(
+    settings: Settings, fake_pb: Any, tmp_path: Path
+) -> None:
+    app = create_app(_billing_settings(settings))
+    connection_id = _seed_policy(fake_pb)
+    with TestClient(app) as client:
+        csrf = _login(client, app, fake_pb)
+        response = _upload(client, csrf, connection_id, tmp_path)
+        assert response.headers["HX-Redirect"].startswith("/app/settings/billing/invoices/")
+        invoice = next(iter(fake_pb.collections["billing_invoices"].values()))
+
+        async def unavailable(reference: str) -> None:
+            raise UpstreamError("Gumroad is unreachable.")
+
+        app.state.ctx.payments.fetch_payment = unavailable
+        body = urlencode(
+            {
+                "sale_id": "sale-1",
+                "product_id": "prod-test",
+                "resource_name": "sale",
+                "custom_fields[Application Checkout Reference]": invoice["correlation_token"],
+            }
+        ).encode()
+        result = client.post(
+            f"/api/webhooks/gumroad?secret={WEBHOOK_SECRET}",
+            content=body,
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+        )
+
+        assert result.status_code == 503
