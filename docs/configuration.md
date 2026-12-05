@@ -24,6 +24,20 @@ uv run python scripts/generate_secrets.py
 | `LOG_LEVEL` | no | `INFO` | |
 | `LOG_JSON` | no | `false` | JSON logs for production. |
 
+### Analytics (Umami)
+
+Optional. With `UMAMI_WEBSITE_ID` empty, no tracker is rendered and no event is
+emitted — self-hosted installs send nothing by default. The website ID is public
+configuration, not a secret. Session replay and heatmaps are enabled in Umami,
+waiting for the same website ID.
+
+| Variable | Required | Default | Notes |
+| --- | --- | --- | --- |
+| `UMAMI_WEBSITE_ID` | no | *(empty)* | Empty disables analytics. |
+| `UMAMI_SCRIPT_URL` | no | `https://metrics.rastin.cloud/script.js` | Tracker URL. |
+| `UMAMI_RECORDER_URL` | no | `https://metrics.rastin.cloud/recorder.js` | Replay + heatmap recorder. |
+| `UMAMI_DOMAINS` | no | *(empty)* | Comma-separated hostnames allowed to report. Never add localhost or preview hosts. |
+
 ### PocketBase
 
 | Variable | Required | Default | Notes |
