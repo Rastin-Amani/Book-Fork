@@ -1,8 +1,40 @@
 # Changelog
 
 All notable changes to Book Fork. This project uses a phase-based build; the
-current release is **0.7.0** and is described below as delivered phases. Dates
+current release is **0.8.0** and is described below as delivered phases. Dates
 come from the project’s architecture decision records.
+
+## [0.8.0] — 2026-12-05
+
+**Status: opt-in product analytics.**
+
+### Analytics
+
+- Add self-hosted Umami tracking to the app, marketing site and journal under
+  one website entity, with a hostname allow-list that keeps local and preview
+  traffic out of production stats.
+- Track signup, translation creation, provider connection, download, checkout
+  and confirmed purchase as first-party events; pageviews stay cookieless and
+  no document content, credential or form value is sent.
+- Add sampled session replay and heatmaps with strict input masking and
+  selectors that exclude provider, upload, review, glossary and admin forms.
+- Honour Do Not Track and Global Privacy Control before every send, and disable
+  analytics entirely when `UMAMI_WEBSITE_ID` is empty.
+- Add `UMAMI_WEBSITE_ID`, `UMAMI_SCRIPT_URL`, `UMAMI_RECORDER_URL` and
+  `UMAMI_DOMAINS`; extend the CSP only when analytics is enabled.
+
+### Documentation
+
+- Add `docs/analytics/umami-measurement-plan.md` with the event dictionary,
+  goals, funnels, privacy limits and a production validation checklist.
+
+### Known limitations at 0.8.0
+
+- Analytics is disabled on self-hosted installs until a website ID is set; the
+  repository ships no credentials for the hosted instance.
+- Replay samples 15% of visits and ad blockers drop the tracker, so counts are
+  a floor rather than a census.
+- Goals and funnels are configured on the hosted Umami instance, not in code.
 
 ## [0.7.0] — 2026-11-22
 
