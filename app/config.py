@@ -39,6 +39,16 @@ class Settings(BaseSettings):
     app_secret_key: SecretStr
     debug: bool = False
 
+    # -- analytics (Umami) ---------------------------------------------------
+    # The website ID is public configuration, not a secret. Leave it empty on
+    # self-hosted installs: no tracker is rendered and no event is emitted.
+    umami_website_id: str = ""
+    umami_script_url: str = "https://metrics.rastin.cloud/script.js"
+    umami_recorder_url: str = "https://metrics.rastin.cloud/recorder.js"
+    # Comma-separated browser hostnames allowed to report. Localhost, preview
+    # and staging hosts must not appear here.
+    umami_domains: str = ""
+
     # -- logging -------------------------------------------------------------
     log_level: str = "INFO"
     log_json: bool = False
