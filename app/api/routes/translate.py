@@ -34,6 +34,7 @@ from app.language.registry import PocketBaseLanguageRegistry
 from app.observability.events import JOB_CREATED, UPLOAD, emit
 from app.schemas.documents import Document
 from app.schemas.translation import TranslationJob
+from app.web.analytics import analytics_headers
 from app.web.templating import render
 
 router = APIRouter(prefix="/app/translations", tags=["translations"])
@@ -189,6 +190,16 @@ async def create_translation(
     emit(JOB_CREATED, workspace_id=workspace.id, job_id=job.id, target_language=target_language)
     response = Response(status_code=200)
     response.headers["HX-Redirect"] = target
+    response.headers.update(
+        analytics_headers(
+            request,
+            "translation_created",
+            {
+                "billing": "managed" if needs_payment else "own_api",
+                "quality": quality_mode or "default",
+            },
+        )
+    )
     return response
 
 

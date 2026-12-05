@@ -18,6 +18,7 @@ from app.api.dependencies import (
 from app.api.runtime import build_credential_service, build_provider_runtime
 from app.observability.events import PROVIDER_CONNECTION_TESTED, emit
 from app.providers.testing import ProviderConnectionTester
+from app.web.analytics import analytics_headers
 from app.web.templating import render
 
 router = APIRouter(prefix="/app/providers", tags=["providers"])
@@ -78,6 +79,9 @@ async def create_provider(
         await credentials.store(connection.id, api_key.strip())
     response = Response(status_code=200)
     response.headers["HX-Redirect"] = "/app/providers"
+    response.headers.update(
+        analytics_headers(request, "provider_connected", {"provider": provider_id})
+    )
     return response
 
 

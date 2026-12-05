@@ -35,6 +35,7 @@ from app.exceptions import (
 from app.observability.events import BILLING_SIGNATURE_FAILED, emit
 from app.schemas.billing import BillingInvoice
 from app.schemas.translation import TranslationJob
+from app.web.analytics import analytics_headers
 from app.web.templating import render
 
 router = APIRouter(prefix="/app/settings/billing", tags=["billing"])
@@ -175,7 +176,11 @@ async def invoice_checkout(
         )
     if not invoice.checkout_url:
         raise UpstreamError("The payment provider did not return a checkout URL.")
-    return _redirect(request, invoice.checkout_url)
+    return _redirect(
+        request,
+        invoice.checkout_url,
+        analytics=analytics_headers(request, "checkout_started"),
+    )
 
 
 @router.post("/invoices/{invoice_id}/reconcile")
@@ -318,9 +323,13 @@ async def _job_or_none(repos: ReposDep, job_id: str | None) -> TranslationJob | 
         return None
 
 
-def _redirect(request: Request, location: str) -> Response:
+def _redirect(
+    request: Request, location: str, *, analytics: dict[str, str] | None = None
+) -> Response:
     if request.headers.get("HX-Request", "").lower() == "true":
         response = Response(status_code=200)
         response.headers["HX-Redirect"] = location
+        if analytics:
+            response.headers.update(analytics)
         return response
     return RedirectResponse(location, status_code=303)
