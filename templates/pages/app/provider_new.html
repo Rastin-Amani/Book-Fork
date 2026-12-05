@@ -15,7 +15,7 @@
     <p class="text-[14px] leading-relaxed text-base-content/60">Keys are encrypted at rest and never shown again after saving.</p>
   </header>
 
-  <form hx-post="/app/providers" hx-target="#msg" hx-swap="innerHTML" class="card card-border bg-base-100">
+  <form id="provider-form" hx-post="/app/providers" hx-target="#msg" hx-swap="innerHTML" class="card card-border bg-base-100">
     <div class="card-body gap-5 p-6">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <div id="msg"></div>

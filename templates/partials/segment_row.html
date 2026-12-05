@@ -4,7 +4,7 @@
     <p class="mb-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-base-content/45">Original</p>
     <p class="whitespace-pre-wrap text-[14px] leading-relaxed text-base-content/70">{{ segment.source_text }}</p>
   </div>
-  <form class="space-y-3 p-5" hx-post="/app/translations/{{ job.id }}/segments/{{ segment.id }}"
+  <form class="review-segment-form space-y-3 p-5" hx-post="/app/translations/{{ job.id }}/segments/{{ segment.id }}"
         hx-target="#segment-{{ segment.id }}" hx-swap="outerHTML">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-base-content/45">Translation</p>
