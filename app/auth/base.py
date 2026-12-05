@@ -29,6 +29,7 @@ class AuthSession:
 
     token: str
     user: AuthUser
+    is_new: bool = False
 
 
 @dataclass(frozen=True, slots=True)

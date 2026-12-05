@@ -25,6 +25,9 @@ class PocketBaseRecord(BaseModel):
 class PocketBaseAuthResponse(BaseModel):
     token: str
     record: PocketBaseRecord
+    # PocketBase returns meta.isNew on the first OAuth account creation; older
+    # versions may omit it, so the provider falls back to the record timestamp.
+    meta: dict[str, Any] | None = None
 
 
 class PocketBaseListResponse(BaseModel):

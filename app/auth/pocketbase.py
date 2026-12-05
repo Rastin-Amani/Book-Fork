@@ -6,6 +6,7 @@ Maps PocketBase auth responses onto the provider-agnostic types in
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 
 from app.auth.base import OAUTH_PROVIDERS, AuthSession, AuthUser, OAuthProvider
@@ -20,6 +21,21 @@ def _to_user(record: PocketBaseRecord) -> AuthUser:
         name=record.name,
         verified=bool(record.verified),
     )
+
+
+def _is_new_account(record: PocketBaseRecord, meta: dict[str, object] | None) -> bool:
+    """New OAuth account: use PocketBase's flag, else the creation timestamp."""
+    flag = (meta or {}).get("isNew")
+    if isinstance(flag, bool):
+        return flag
+    if not record.created:
+        return False
+    try:
+        created = datetime.fromisoformat(record.created.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    age = (datetime.now(UTC) - created).total_seconds()
+    return -60 <= age <= 120
 
 
 class PocketBaseAuthProvider:
@@ -57,7 +73,11 @@ class PocketBaseAuthProvider:
             code_verifier=code_verifier,
             redirect_url=redirect_url,
         )
-        return AuthSession(token=result.token, user=_to_user(result.record))
+        return AuthSession(
+            token=result.token,
+            user=_to_user(result.record),
+            is_new=_is_new_account(result.record, result.meta),
+        )
 
     async def refresh(self, *, token: str) -> AuthSession:
         result = await self._client.auth_refresh(self._collection, token=token)

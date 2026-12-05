@@ -265,7 +265,7 @@ async def oauth_callback(request: Request, ctx: CtxDep, _rl: AuthRateLimited) ->
     # The next request already has a validated session; skip the refresh trip.
     ctx.session_cache.set(session.token, session)
 
-    response = RedirectResponse(url="/app", status_code=303)
+    response = RedirectResponse(url="/app?welcome=1" if session.is_new else "/app", status_code=303)
     response.delete_cookie(OAUTH_STATE_COOKIE, path=OAUTH_STATE_COOKIE_PATH)
     ctx.sessions.set_cookie(response, session.token)
     return response
