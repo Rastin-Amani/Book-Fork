@@ -45,11 +45,11 @@
     {% if outputs %}
     {% for fmt, label in [('pdf', 'PDF'), ('epub', 'EPUB')] %}
     {% if outputs.get(fmt) %}
-    <a class="btn btn-sm gap-1.5" hx-boost="false" href="/app/translations/{{ job.id }}/download?format={{ fmt }}">{{ icon('download', 'size-3.5') }} {{ label }}</a>
+    <a class="btn btn-sm gap-1.5" hx-boost="false" href="/app/translations/{{ job.id }}/download?format={{ fmt }}" data-umami-event="translation_downloaded" data-umami-event-format="{{ fmt }}">{{ icon('download', 'size-3.5') }} {{ label }}</a>
     {% endif %}
     {% endfor %}
     {% else %}
-    <a class="btn btn-sm gap-1.5" hx-boost="false" href="/app/translations/{{ job.id }}/download">{{ icon('download', 'size-3.5') }} Download result</a>
+    <a class="btn btn-sm gap-1.5" hx-boost="false" href="/app/translations/{{ job.id }}/download" data-umami-event="translation_downloaded" data-umami-event-format="default">{{ icon('download', 'size-3.5') }} Download result</a>
     {% endif %}
     {% endif %}
   </div>

@@ -24,6 +24,10 @@
   {% endif %}
 
   {% if status == 'paid' %}
+  {% if invoice.provider != 'free' %}
+  <span hidden data-analytics-event="purchase_completed"
+        data-analytics-once="purchase-{{ invoice.id }}"></span>
+  {% endif %}
   <div class="alert alert-success alert-soft items-start text-[13.5px]" role="status">
     <span class="mt-0.5">{{ icon('check', 'size-4') }}</span>
     <div>
