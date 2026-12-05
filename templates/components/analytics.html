@@ -1,0 +1,11 @@
+{% if umami_website_id %}
+{# app.js defines umamiBeforeSend and mounts the recorder only on allowed
+   production hosts. The website ID is public configuration, not a secret. #}
+<div id="umami-config" hidden
+     data-website-id="{{ umami_website_id }}"
+     data-recorder-url="{{ umami_recorder_url }}"
+     data-domains="{{ umami_domains }}"></div>
+<script defer src="{{ umami_script_url }}" data-website-id="{{ umami_website_id }}"
+        data-domains="{{ umami_domains }}" data-do-not-track="true"
+        data-before-send="umamiBeforeSend"></script>
+{% endif %}
