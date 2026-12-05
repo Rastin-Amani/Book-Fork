@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 from app.config import Settings
 from app.main import create_app
 from app.web.analytics import analytics_headers
 from fastapi.testclient import TestClient
+from starlette.requests import Request
 
 from tests.integration.test_web import FakeAuthProvider
 
@@ -44,15 +46,17 @@ def test_tracker_is_rendered_once_and_scoped(tmp_path: Path) -> None:
         assert "metrics.rastin.cloud" in response.headers["content-security-policy"]
 
 
-def test_analytics_headers_are_absent_when_disabled() -> None:
-    class Request:
-        app = type("App", (), {"state": type("State", (), {})()})()
+def _request(website_id: str) -> Request:
+    settings = SimpleNamespace(umami_website_id=website_id)
+    app = SimpleNamespace(state=SimpleNamespace(settings=settings))
+    return Request({"type": "http", "app": app})
 
-    request = Request()
-    request.app.state.settings = type("Settings", (), {"umami_website_id": ""})()
+
+def test_analytics_headers_are_absent_when_disabled() -> None:
+    request = _request("")
     assert analytics_headers(request, "translation_created") == {}
 
-    request.app.state.settings = type("Settings", (), {"umami_website_id": WEBSITE_ID})()
-    headers = analytics_headers(request, "translation_created", {"billing": "own_api"})
+    enabled = _request(WEBSITE_ID)
+    headers = analytics_headers(enabled, "translation_created", {"billing": "own_api"})
     assert "translation_created" in headers["HX-Trigger"]
     assert "own_api" in headers["HX-Trigger"]
