@@ -1,8 +1,17 @@
 # Changelog
 
 All notable changes to Book Fork. This project uses a phase-based build; the
-current release is **0.8.0** and is described below as delivered phases. Dates
+current release is **0.8.1** and is described below as delivered phases. Dates
 come from the project’s architecture decision records.
+
+## [0.8.1] — 2026-12-05
+
+**Status: release hygiene.**
+
+### Tests
+
+- Type the analytics request double with Starlette's `Request` so the
+  repository-wide CI type check passes.
 
 ## [0.8.0] — 2026-12-05
 
