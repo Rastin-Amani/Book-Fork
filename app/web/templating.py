@@ -35,6 +35,10 @@ def _context_processor(request: Request) -> dict[str, Any]:
         "app_name": settings.app_name,
         "app_version": __version__,
         "app_env": settings.app_env,
+        "umami_website_id": settings.umami_website_id,
+        "umami_script_url": settings.umami_script_url,
+        "umami_recorder_url": settings.umami_recorder_url,
+        "umami_domains": settings.umami_domains,
         # UI chrome locale/direction. This is presentation metadata resolved to
         # defaults for now; a locale resolver will feed it later. It is not the
         # translation source/target language.
