@@ -22,6 +22,8 @@ question it answers.
   backups, upgrades, incidents.
 - [Deployment](deployment.md) — containers, topology, reverse proxy, environment.
 - [Configuration](configuration.md) — environment variables and system settings.
+- [Analytics measurement plan](analytics/umami-measurement-plan.md) — Umami
+  events, goals, funnels and privacy on the marketing site, journal and app.
 - [Security audit](security-audit.md) — verified controls and known limitations.
 
 ### I want to understand how it works
