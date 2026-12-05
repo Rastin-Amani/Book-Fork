@@ -14,6 +14,7 @@ build Alpine's CSP-compatible bundle or otherwise tighten it.
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
+from urllib.parse import urlsplit
 
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
@@ -31,6 +32,20 @@ DEFAULT_CSP = (
     "base-uri 'self'; "
     "object-src 'none'"
 )
+
+
+def csp_with_analytics(csp: str, script_url: str) -> str:
+    """Allow the self-hosted Umami origin in an otherwise unchanged policy."""
+    parts = urlsplit(script_url)
+    origin = f"{parts.scheme}://{parts.netloc}"
+    return (
+        csp.replace(
+            "script-src 'self' 'unsafe-eval';",
+            f"script-src 'self' 'unsafe-eval' {origin};",
+        )
+        .replace("img-src 'self' data:;", f"img-src 'self' data: {origin};")
+        .replace("connect-src 'self';", f"connect-src 'self' {origin};")
+    )
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):

@@ -39,7 +39,7 @@ from app.exceptions import BookForkError
 from app.logging import configure_logging, get_logger
 from app.version import __version__
 from app.web.middleware import RequestContextMiddleware
-from app.web.security_headers import SecurityHeadersMiddleware
+from app.web.security_headers import DEFAULT_CSP, SecurityHeadersMiddleware, csp_with_analytics
 from app.web.templating import render
 
 logger = get_logger(__name__)
@@ -105,9 +105,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             allow_headers=["*"],
         )
     if settings.security_headers_enabled:
+        csp = settings.content_security_policy
+        if csp is None and settings.umami_website_id:
+            csp = csp_with_analytics(DEFAULT_CSP, settings.umami_script_url)
         app.add_middleware(
             SecurityHeadersMiddleware,
-            csp=settings.content_security_policy,
+            csp=csp,
             hsts=settings.is_production,
         )
 
