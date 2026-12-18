@@ -2,30 +2,36 @@
 {% from "components/icons.html" import icon %}
 {% block title %}{{ resource.title }} · Admin{% endblock %}
 {% block content %}
-<section class="space-y-8">
-  <div class="breadcrumbs min-w-0 max-w-full overflow-x-auto text-[12px] text-base-content/45">
-    <ul>
-      <li><a href="/admin">Admin</a></li>
-      <li class="text-base-content/70">{{ resource.title }}</li>
-    </ul>
-  </div>
-  <header class="flex flex-wrap items-end justify-between gap-4">
-    <div class="space-y-2">
-      <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Admin</p>
-      <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">{{ resource.title }}</h1>
-      {% if resource.description %}<p class="text-[14px] leading-relaxed text-base-content/60">{{ resource.description }}</p>{% endif %}
+<div class="bf-wrap bf-page">
+  <nav class="bf-crumbs" aria-label="Breadcrumb">
+    <a href="/admin">Admin</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span class="current">{{ resource.title }}</span>
+  </nav>
+
+  <header class="bf-page-head">
+    <div>
+      <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Admin</p>
+      <h1 class="bf-title-sm">{{ resource.title }}</h1>
+      {% if resource.description %}<p class="bf-lead">{{ resource.description }}</p>{% endif %}
     </div>
-    {% if resource.can_create %}<a href="/admin/{{ resource.slug }}/new" class="btn btn-primary gap-1.5">{{ icon('plus', 'size-4') }} New</a>{% endif %}
+    {% if resource.can_create %}
+    <a href="/admin/{{ resource.slug }}/new" class="btn-bf btn-bf-primary">
+      {{ icon('plus', 'size-4') }} New
+    </a>
+    {% endif %}
   </header>
 
   {% if rows %}
-  <div class="card card-border overflow-hidden bg-base-100">
-    <div class="overflow-x-auto">
-      <table class="table">
-        <thead><tr>
-          {% for name in resource.list_fields %}<th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">{{ name }}</th>{% endfor %}
-          <th></th>
-        </tr></thead>
+  <div class="bf-card">
+    <div class="bf-table-wrap">
+      <table class="bf-table">
+        <thead>
+          <tr>
+            {% for name in resource.list_fields %}<th>{{ name }}</th>{% endfor %}
+            <th><span class="bf-sr-only">Actions</span></th>
+          </tr>
+        </thead>
         <tbody>
           {% for row in rows %}
           <tr id="row-{{ row.record.id }}">
@@ -33,15 +39,28 @@
             <td class="max-w-xs truncate">{{ row['values'].get(name, '—') if row['values'].get(name) not in (None, '') else '—' }}</td>
             {% endfor %}
             <td>
-              <div class="flex flex-wrap items-center justify-end gap-1">
-                {% if resource.can_update %}<a class="btn btn-ghost btn-xs" href="/admin/{{ resource.slug }}/{{ row.record.id }}/edit">Edit</a>{% endif %}
-                {% if resource.slug == 'prompt-templates' %}<a class="btn btn-ghost btn-xs" href="/admin/prompt-templates/{{ row.record.id }}/new-version">New version</a>{% endif %}
+              <div class="actions">
+                {% if resource.can_update %}
+                <a class="btn-bf btn-bf-ghost bf-btn-xs" href="/admin/{{ resource.slug }}/{{ row.record.id }}/edit">Edit</a>
+                {% endif %}
+                {% if resource.slug == 'prompt-templates' %}
+                <a class="btn-bf btn-bf-ghost bf-btn-xs" href="/admin/prompt-templates/{{ row.record.id }}/new-version">New version</a>
+                {% endif %}
                 {% if resource.slug == 'prompt-versions' %}
-                <form hx-post="/admin/prompt-versions/{{ row.record.id }}/activate" hx-swap="none"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-ghost btn-xs">Activate</button></form>
-                <form hx-post="/admin/prompt-versions/{{ row.record.id }}/archive" hx-swap="none"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-ghost btn-xs">Archive</button></form>
+                <form method="post" action="/admin/prompt-versions/{{ row.record.id }}/activate" data-enhance-form>
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="btn-bf btn-bf-ghost bf-btn-xs" type="submit">Activate</button>
+                </form>
+                <form method="post" action="/admin/prompt-versions/{{ row.record.id }}/archive" data-enhance-form>
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="btn-bf btn-bf-ghost bf-btn-xs" type="submit">Archive</button>
+                </form>
                 {% endif %}
                 {% if resource.can_delete %}
-                <button class="btn btn-ghost btn-xs text-base-content/40 hover:text-error" hx-post="/admin/{{ resource.slug }}/{{ row.record.id }}/delete" hx-confirm="Delete this record?" hx-target="#row-{{ row.record.id }}" hx-swap="outerHTML">Delete</button>
+                <form method="post" action="/admin/{{ resource.slug }}/{{ row.record.id }}/delete" data-enhance-form data-confirm="Delete this record?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="btn-bf btn-bf-ghost btn-bf-danger bf-btn-xs" type="submit">Delete</button>
+                </form>
                 {% endif %}
               </div>
             </td>
@@ -52,16 +71,18 @@
     </div>
   </div>
   {% else %}
-  <div class="card card-border bg-base-100">
-    <div class="card-body items-center px-6 py-16 text-center">
-      <span class="grid size-11 place-items-center rounded-field bg-base-200 text-base-content/40">{{ icon('list', 'size-5') }}</span>
-      <p class="text-[14px] text-base-content/55">No records yet.</p>
+  <div class="bf-card">
+    <div class="bf-empty">
+      <span class="bf-icon-box">{{ icon('list', 'size-5') }}</span>
+      <p class="bf-empty-text">No records yet.</p>
     </div>
   </div>
   {% endif %}
 
   {% if resource.actions and resource.slug == 'prompt-versions' %}
-  <a class="link link-accent text-[13.5px]" href="/admin/prompt-versions/compare">Compare versions &rarr;</a>
+  <p style="margin-top:1.25rem">
+    <a class="bf-link" href="/admin/prompt-versions/compare">Compare versions &rarr;</a>
+  </p>
   {% endif %}
-</section>
+</div>
 {% endblock %}

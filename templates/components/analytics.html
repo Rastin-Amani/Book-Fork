@@ -1,11 +1,16 @@
 {% if umami_website_id %}
-{# app.js defines umamiBeforeSend and mounts the recorder only on allowed
-   production hosts. The website ID is public configuration, not a secret. #}
+{# Inert tags are injected after paint by the client bootstrap on allowed
+   hosts only, for visitors who did not opt out (DNT/GPC). The website ID is
+   public configuration, not a secret. #}
 <div id="umami-config" hidden
      data-website-id="{{ umami_website_id }}"
      data-recorder-url="{{ umami_recorder_url }}"
      data-domains="{{ umami_domains }}"></div>
-<script defer src="{{ umami_script_url }}" data-website-id="{{ umami_website_id }}"
-        data-domains="{{ umami_domains }}" data-do-not-track="true"
-        data-before-send="umamiBeforeSend"></script>
+<template id="umami-tags">
+  <script src="{{ umami_script_url }}"
+          data-website-id="{{ umami_website_id }}"
+          data-domains="{{ umami_domains }}"
+          data-do-not-track="true"
+          data-before-send="umamiBeforeSend"></script>
+</template>
 {% endif %}

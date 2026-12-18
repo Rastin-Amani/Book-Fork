@@ -1,46 +1,53 @@
 {% extends "layouts/base.html" %}
 {% block title %}Compare prompt versions · Admin{% endblock %}
 {% block content %}
-<section class="space-y-8">
-  <div class="breadcrumbs min-w-0 max-w-full overflow-x-auto text-[12px] text-base-content/45">
-    <ul>
-      <li><a href="/admin">Admin</a></li>
-      <li><a href="/admin/prompt-versions">Prompt versions</a></li>
-      <li class="text-base-content/70">Compare</li>
-    </ul>
-  </div>
-  <header class="space-y-2">
-    <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Admin</p>
-    <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">Compare prompt versions</h1>
+<div class="bf-wrap bf-page">
+  <nav class="bf-crumbs" aria-label="Breadcrumb">
+    <a href="/admin">Admin</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="/admin/prompt-versions">Prompt versions</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span class="current">Compare</span>
+  </nav>
+
+  <header class="bf-page-head">
+    <div>
+      <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Admin</p>
+      <h1 class="bf-title-sm">Compare prompt versions</h1>
+    </div>
   </header>
 
-  <form method="get" action="/admin/prompt-versions/compare" class="card card-border bg-base-100">
-    <div class="card-body flex flex-wrap items-end gap-4 p-5 sm:flex-row">
+  <form method="get" action="/admin/prompt-versions/compare" class="bf-card" style="margin-bottom:1.25rem">
+    <div class="bf-card-pad flex flex-wrap items-end gap-4">
       <label class="block">
-        <span class="mb-1.5 block text-[13px] font-medium">Left</span>
-        <select class="select" name="left">
-          {% for version in versions %}<option value="{{ version.id }}" {% if left and left.id == version.id %}selected{% endif %}>v{{ version.version }} ({{ version.status }})</option>{% endfor %}
+        <span class="bf-label">Left</span>
+        <select class="bf-select" name="left">
+          {% for version in versions %}
+          <option value="{{ version.id }}" {% if left and left.id == version.id %}selected{% endif %}>v{{ version.version }} ({{ version.status }})</option>
+          {% endfor %}
         </select>
       </label>
       <label class="block">
-        <span class="mb-1.5 block text-[13px] font-medium">Right</span>
-        <select class="select" name="right">
-          {% for version in versions %}<option value="{{ version.id }}" {% if right and right.id == version.id %}selected{% endif %}>v{{ version.version }} ({{ version.status }})</option>{% endfor %}
+        <span class="bf-label">Right</span>
+        <select class="bf-select" name="right">
+          {% for version in versions %}
+          <option value="{{ version.id }}" {% if right and right.id == version.id %}selected{% endif %}>v{{ version.version }} ({{ version.status }})</option>
+          {% endfor %}
         </select>
       </label>
-      <button class="btn" type="submit">Compare</button>
+      <button class="btn-bf btn-bf-outline" type="submit">Compare</button>
     </div>
   </form>
 
-  <div class="grid gap-5 md:grid-cols-2">
-    <div class="card card-border overflow-hidden bg-base-100">
-      <div class="border-b border-base-300 px-5 py-3 font-mono text-[12px] text-base-content/45">{% if left %}v{{ left.version }}{% else %}Left{% endif %}</div>
-      <pre class="whitespace-pre-wrap p-5 font-mono text-[12px] leading-relaxed text-base-content/65">{{ left.body if left else '' }}</pre>
+  <div class="bf-cards bf-cards-2">
+    <div class="bf-card">
+      <div class="bf-compare-title">{% if left %}v{{ left.version }}{% else %}Left{% endif %}</div>
+      <pre class="bf-compare-body bf-mono" style="margin:0;white-space:pre-wrap;word-break:break-word;font-size:0.75rem;line-height:1.65">{{ left.body if left else '' }}</pre>
     </div>
-    <div class="card card-border overflow-hidden bg-base-100">
-      <div class="border-b border-base-300 px-5 py-3 font-mono text-[12px] text-base-content/45">{% if right %}v{{ right.version }}{% else %}Right{% endif %}</div>
-      <pre class="whitespace-pre-wrap p-5 font-mono text-[12px] leading-relaxed text-base-content/65">{{ right.body if right else '' }}</pre>
+    <div class="bf-card">
+      <div class="bf-compare-title">{% if right %}v{{ right.version }}{% else %}Right{% endif %}</div>
+      <pre class="bf-compare-body bf-mono" style="margin:0;white-space:pre-wrap;word-break:break-word;font-size:0.75rem;line-height:1.65">{{ right.body if right else '' }}</pre>
     </div>
   </div>
-</section>
+</div>
 {% endblock %}

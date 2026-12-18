@@ -2,72 +2,90 @@
 {% from "components/icons.html" import icon %}
 {% block title %}{{ glossary.name }} · {{ app_name }}{% endblock %}
 {% block content %}
-<section class="space-y-8">
-  <div class="breadcrumbs min-w-0 max-w-full overflow-x-auto text-[12px] text-base-content/45">
-    <ul>
-      <li><a href="/app/glossaries">Glossaries</a></li>
-      <li class="text-base-content/70">{{ glossary.name }}</li>
-    </ul>
-  </div>
+{% set terms_payload = [] %}
+{% for term in terms %}
+  {% set _ = terms_payload.append({
+    'id': term.id,
+    'source_language': term.source_language,
+    'target_language': term.target_language,
+    'source_term': term.source_term,
+    'target_term': term.target_term,
+    'preferred': term.preferred,
+    'forbidden': term.forbidden
+  }) %}
+{% endfor %}
+<div class="bf-wrap bf-page">
+  <nav class="bf-crumbs" aria-label="Breadcrumb">
+    <a href="/app/glossaries">Glossaries</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span class="current">{{ glossary.name }}</span>
+  </nav>
 
-  <header class="space-y-2">
-    <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Glossary</p>
-    <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">{{ glossary.name }}</h1>
-    {% if glossary.description %}<p class="text-[14px] leading-relaxed text-base-content/60">{{ glossary.description }}</p>{% endif %}
+  <header class="bf-page-head">
+    <div>
+      <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Glossary</p>
+      <h1 class="bf-title-sm">{{ glossary.name }}</h1>
+      {% if glossary.description %}<p class="bf-lead">{{ glossary.description }}</p>{% endif %}
+    </div>
   </header>
 
-  <div class="card card-border overflow-hidden bg-base-100">
-    <div class="overflow-x-auto">
-      <table class="table">
-        <thead>
-          <tr>
-            <th class="hidden text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45 sm:table-cell">Source</th>
-            <th class="hidden text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45 sm:table-cell">Target</th>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Term</th>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Translation</th>
-            <th class="hidden text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45 sm:table-cell">Flags</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for term in terms %}{% include "partials/glossary_term_row.html" %}{% else %}
-          <tr><td colspan="6" class="py-10 text-center text-base-content/45">No terms yet. Add the first one below.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
+  <div data-island="glossary-terms"
+       data-props='{{ {"glossaryId": glossary.id, "terms": terms_payload, "csrfToken": csrf_token}|tojson }}'>
+    <div class="bf-stack">
+      <div class="bf-card">
+        <div class="bf-table-wrap">
+          <table class="bf-table">
+            <thead>
+              <tr>
+                <th class="hidden sm:table-cell">Source</th>
+                <th class="hidden sm:table-cell">Target</th>
+                <th>Term</th>
+                <th>Translation</th>
+                <th class="hidden sm:table-cell">Flags</th>
+                <th><span class="bf-sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for term in terms %}
+                {% include "partials/glossary_term_row.html" %}
+              {% else %}
+              <tr><td colspan="6" class="cell-empty">No terms yet. Add the first one below.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-  <div class="card card-border bg-base-100">
-    <div class="card-body p-6">
-      <h2 class="text-[16px] font-semibold tracking-[-0.01em]">Add a term</h2>
-      <form hx-post="/app/glossaries/{{ glossary.id }}/terms" hx-target="table tbody" hx-swap="beforeend" class="mt-4 space-y-4">
+      <form class="bf-card bf-inline-form" method="post" action="/app/glossaries/{{ glossary.id }}/terms" data-enhance-form>
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <div class="grid gap-4 sm:grid-cols-2">
-          <label class="block">
-            <span class="mb-1.5 block text-[13px] font-medium">Source language</span>
-            <input class="input w-full" name="source_language" placeholder="en" required>
+        <h2>Add a term</h2>
+        <div class="bf-form-grid bf-form-grid-2">
+          <label>
+            <span class="bf-label">Source language</span>
+            <input class="bf-input bf-input-mono" name="source_language" value="en" placeholder="en" required>
           </label>
-          <label class="block">
-            <span class="mb-1.5 block text-[13px] font-medium">Target language</span>
-            <input class="input w-full" name="target_language" placeholder="fa" required>
+          <label>
+            <span class="bf-label">Target language</span>
+            <input class="bf-input bf-input-mono" name="target_language" value="fa" placeholder="fa" required>
           </label>
-          <label class="block">
-            <span class="mb-1.5 block text-[13px] font-medium">Source term</span>
-            <input class="input w-full" name="source_term" placeholder="source term" required>
+          <label>
+            <span class="bf-label">Source term</span>
+            <input class="bf-input" name="source_term" placeholder="source term" required>
           </label>
-          <label class="block">
-            <span class="mb-1.5 block text-[13px] font-medium">Target term</span>
-            <input class="input w-full" name="target_term" placeholder="target term" required>
+          <label>
+            <span class="bf-label">Target term</span>
+            <input class="bf-input" name="target_term" placeholder="target term" required>
           </label>
         </div>
         <div class="flex flex-wrap items-center gap-5">
-          <label class="flex items-center gap-2 text-[13px] text-base-content/65"><input type="checkbox" class="checkbox checkbox-sm" name="preferred" value="1"> Preferred</label>
-          <label class="flex items-center gap-2 text-[13px] text-base-content/65"><input type="checkbox" class="checkbox checkbox-sm" name="forbidden" value="1"> Forbidden</label>
-          <button class="btn btn-primary btn-sm ms-auto" type="submit">{{ icon('plus', 'size-4') }} Add term</button>
+          <label class="bf-check"><input type="checkbox" name="preferred" value="1"> Preferred</label>
+          <label class="bf-check"><input type="checkbox" name="forbidden" value="1"> Forbidden</label>
+          <button class="btn-bf btn-bf-primary bf-btn-sm ms-auto" type="submit">
+            {{ icon('plus', 'size-3.5') }} Add term
+          </button>
         </div>
       </form>
     </div>
   </div>
-</section>
+</div>
 {% endblock %}

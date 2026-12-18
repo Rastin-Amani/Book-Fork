@@ -2,35 +2,41 @@
 {% from "components/icons.html" import icon %}
 {% block title %}Review · {{ app_name }}{% endblock %}
 {% block content %}
-<section class="space-y-8">
-  <div class="breadcrumbs min-w-0 max-w-full overflow-x-auto text-[12px] text-base-content/45">
-    <ul>
-      <li><a href="/app/translations">Translations</a></li>
-      <li><a href="/app/translations/{{ job.id }}">Job</a></li>
-      <li class="text-base-content/70">Review</li>
-    </ul>
-  </div>
+<div class="bf-wrap bf-page">
+  <nav class="bf-crumbs" aria-label="Breadcrumb">
+    <a href="/app/translations">Translations</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="/app/translations/{{ job.id }}">Job</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span class="current">Review</span>
+  </nav>
 
-  <header class="flex flex-wrap items-end justify-between gap-4">
-    <div class="space-y-2">
-      <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Proofing</p>
-      <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">Review</h1>
-      <p class="text-[14px] text-base-content/60">{{ job.source_language or '?' }} &rarr; {{ job.target_language }} · {{ segments|length }} segments</p>
+  <header class="bf-page-head" style="margin-bottom:1.5rem">
+    <div>
+      <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Proofing</p>
+      <h1 class="bf-title-sm">Review</h1>
+      <p class="bf-lead">{{ job.source_language or '?' }} &rarr; {{ job.target_language }} · {{ segments|length }} segments</p>
     </div>
+    <a class="btn-bf btn-bf-outline btn-bf-sm" href="/app/translations/{{ job.id }}">
+      {{ icon('arrow-left', 'size-3.5') }} Back to job
+    </a>
   </header>
 
-  {% if segments %}
-  <div class="space-y-4">
-    {% for segment in segments %}{% include "partials/segment_row.html" %}{% endfor %}
-  </div>
-  {% else %}
-  <div class="card card-border bg-base-100">
-    <div class="card-body items-center px-6 py-20 text-center">
-      <span class="grid size-12 place-items-center rounded-field bg-base-200 text-base-content/40">{{ icon('list', 'size-6') }}</span>
-      <h2 class="mt-1 text-[17px] font-semibold tracking-[-0.01em]">Nothing to review yet</h2>
-      <p class="max-w-sm text-[14px] leading-relaxed text-base-content/60">Segments appear here once the worker starts producing translations.</p>
+  <div data-island="review-segments"
+       data-props='{{ {"jobId": job.id, "segments": segments_payload, "updateBase": "/app/translations/" ~ job.id ~ "/segments/", "csrfToken": csrf_token}|tojson }}'>
+    {% if segments %}
+    <div class="bf-review-list">
+      {% for segment in segments %}{% include "partials/segment_row.html" %}{% endfor %}
     </div>
+    {% else %}
+    <div class="bf-card">
+      <div class="bf-empty">
+        <span class="bf-icon-box">{{ icon('list', 'size-5') }}</span>
+        <h3 class="bf-empty-title">Nothing to review yet</h3>
+        <p class="bf-empty-text">Segments appear here once the worker starts producing translations.</p>
+      </div>
+    </div>
+    {% endif %}
   </div>
-  {% endif %}
-</section>
+</div>
 {% endblock %}

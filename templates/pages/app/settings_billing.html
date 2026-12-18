@@ -3,66 +3,69 @@
 {% from "components/status.html" import status_badge %}
 {% block title %}Billing · {{ app_name }}{% endblock %}
 {% block content %}
-<section class="space-y-8">
-  <div class="breadcrumbs min-w-0 max-w-full overflow-x-auto text-[12px] text-base-content/45">
-    <ul>
-      <li><a href="/app/settings">Settings</a></li>
-      <li class="text-base-content/70">Billing</li>
-    </ul>
-  </div>
-  <header class="space-y-2">
-    <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Account</p>
-    <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">Billing</h1>
-    <p class="text-[14px] leading-relaxed text-base-content/60">Free with your own key. Managed books are ${{ '%.0f'|format(book_price) }} each.</p>
+{% set known_statuses = ('pending', 'awaiting_payment', 'partially_paid', 'paid', 'cancelled', 'failed', 'review', 'refunded') %}
+<div class="bf-wrap bf-page">
+  <nav class="bf-crumbs" aria-label="Breadcrumb">
+    <a href="/app/settings">Settings</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span class="current">Billing</span>
+  </nav>
+
+  <header class="bf-page-head">
+    <div>
+      <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Account</p>
+      <h1 class="bf-title-sm">Billing</h1>
+      <p class="bf-lead">Free with your own key. Managed books are ${{ '%.0f'|format(book_price) }} each.</p>
+    </div>
   </header>
 
-  <div class="grid min-w-0 gap-4 sm:grid-cols-3">
-    <div class="card card-border min-w-0 bg-base-100">
-      <div class="card-body p-6">
-        <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-base-content/45">Your own key</p>
-        <p class="mt-3 text-[38px] font-semibold leading-none tracking-[-0.03em]">Free</p>
-        <p class="mt-3 text-[13px] leading-relaxed text-base-content/55">Unlimited books. You pay your provider directly.</p>
+  <div class="bf-cards bf-cards-3 bf-stagger" style="margin-bottom:clamp(1.5rem, 3vw, 2.25rem)">
+    <div class="bf-card">
+      <div class="bf-card-pad">
+        <p class="bf-mono" style="text-transform:uppercase;letter-spacing:0.09em">Your own key</p>
+        <p class="bf-title-sm" style="margin-top:0.75rem">Free</p>
+        <p class="bf-lead" style="margin-top:0.75rem;font-size:0.8125rem">Unlimited books. You pay your provider directly.</p>
       </div>
     </div>
-    <div class="card card-border min-w-0 border-base-content/25 bg-base-200">
-      <div class="card-body p-6">
+    <div class="bf-card" style="background:var(--muted)">
+      <div class="bf-card-pad">
         <div class="flex items-center justify-between gap-2">
-          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-base-content/45">Managed</p>
-          <span class="badge badge-sm border-base-300 bg-base-100 text-base-content/60">Per book</span>
+          <p class="bf-mono" style="text-transform:uppercase;letter-spacing:0.09em">Managed</p>
+          <span class="bf-badge">Per book</span>
         </div>
-        <p class="mt-3 text-[38px] font-semibold leading-none tracking-[-0.03em]">${{ '%.0f'|format(book_price) }}</p>
-        <p class="mt-3 text-[13px] leading-relaxed text-base-content/55">Up to {{ pages_per_block }} pages. +${{ '%.0f'|format(book_price) }} per extra {{ pages_per_block }}-page block.</p>
+        <p class="bf-title-sm" style="margin-top:0.75rem">${{ '%.0f'|format(book_price) }}</p>
+        <p class="bf-lead" style="margin-top:0.75rem;font-size:0.8125rem">Up to {{ pages_per_block }} pages. +${{ '%.0f'|format(book_price) }} per extra {{ pages_per_block }}-page block.</p>
       </div>
     </div>
-    <div class="card card-border min-w-0 bg-base-100">
-      <div class="card-body p-6">
-        <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-base-content/45">Managed books paid</p>
-        <p class="mt-3 text-[38px] font-semibold leading-none tracking-[-0.03em]">${{ '%.0f'|format(total) }}</p>
-        <p class="mt-3 text-[13px] leading-relaxed text-base-content/55">Confirmed payments in this workspace.</p>
+    <div class="bf-card">
+      <div class="bf-card-pad">
+        <p class="bf-mono" style="text-transform:uppercase;letter-spacing:0.09em">Managed books paid</p>
+        <p class="bf-title-sm" style="margin-top:0.75rem">${{ '%.0f'|format(total) }}</p>
+        <p class="bf-lead" style="margin-top:0.75rem;font-size:0.8125rem">Confirmed payments in this workspace.</p>
       </div>
     </div>
   </div>
 
   {% if billing_enabled %}
-  <div class="card card-border bg-base-100">
-    <div class="card-body flex flex-wrap items-center justify-between gap-4 p-5 sm:flex-row">
+  <div class="bf-card" style="margin-bottom:1.25rem">
+    <div class="bf-card-pad flex flex-wrap items-center justify-between gap-4">
       <div>
-        <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-base-content/45">Free managed allowance</p>
-        <p class="mt-2 text-[15px] font-semibold tracking-[-0.01em]">
+        <p class="bf-mono" style="text-transform:uppercase;letter-spacing:0.09em">Free managed allowance</p>
+        <p style="margin-top:0.5rem;font-size:0.9375rem;font-weight:600;letter-spacing:-0.01em">
           {% if allowance.total > 0 %}{{ allowance.remaining }} of {{ allowance.total }} left{% else %}No free managed books configured{% endif %}
         </p>
-        <p class="mt-1 text-[13px] leading-relaxed text-base-content/55">Free managed books are claimed once each. Own-API translations are always free.</p>
+        <p class="bf-lead" style="margin-top:0.25rem;font-size:0.8125rem">Free managed books are claimed once each. Own-API translations are always free.</p>
       </div>
-      <span class="badge badge-lg rounded-field border-base-300 bg-base-200 font-mono text-[11px]">{{ allowance.used }} used</span>
+      <span class="bf-badge">{{ allowance.used }} used</span>
     </div>
   </div>
   {% endif %}
 
-  <div class="alert alert-soft items-start text-[13.5px]">
-    <span class="grid size-7 shrink-0 place-items-center rounded-field bg-base-200 text-base-content/50">{{ icon('info', 'size-4') }}</span>
+  <div class="bf-alert" style="margin-bottom:1.5rem">
+    {{ icon('info', 'size-4') }}
     <div>
-      <p class="font-semibold text-base-content">How billing works</p>
-      <p class="mt-1 leading-relaxed text-base-content/60">
+      <p class="bf-alert-title">How billing works</p>
+      <p class="bf-alert-body" style="margin-top:0.25rem">
         One managed job is one book order. The price is fixed by the estimated page count and never by tokens.
         Failed or cancelled jobs are not charged. If you connect your own API, nothing is charged by Book Fork.
         Payment is completed on Gumroad and verified by Book Fork before your book is queued; the browser return URL is never trusted.
@@ -70,81 +73,89 @@
     </div>
   </div>
 
-  <div class="card card-border overflow-hidden bg-base-100">
-    <div class="border-b border-base-300 px-5 py-4"><h2 class="text-[15px] font-semibold tracking-[-0.01em]">Book orders</h2></div>
-    <div class="overflow-x-auto">
-      <table class="table">
-        <thead>
-          <tr>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Book</th>
-            <th class="hidden text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45 sm:table-cell">Pages</th>
-            <th class="hidden text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45 sm:table-cell">Blocks</th>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Amount</th>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Status</th>
-            <th class="hidden text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45 md:table-cell">When</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for order in orders %}
-          {% set status = order.status|string %}
-          <tr>
-            <td><a class="link link-accent" href="/app/translations/{{ order.job.id }}">{{ order.book }}</a></td>
-            <td class="hidden font-mono text-[12px] sm:table-cell">{{ order.pages }}</td>
-            <td class="hidden font-mono text-[12px] sm:table-cell">{{ order.blocks }}</td>
-            <td class="font-mono text-[12px]">{% if order.amount %}${{ '%.0f'|format(order.amount) }}{% else %}—{% endif %}</td>
-            <td class="whitespace-nowrap text-[13px]">
-              {% if status in ('pending', 'awaiting_payment', 'partially_paid', 'paid', 'cancelled', 'failed', 'review', 'refunded') %}
-                {{ status_badge(status) }}
-              {% else %}
-                <span class="text-[13px]">{{ status }}</span>
-              {% endif %}
-            </td>
-            <td class="hidden whitespace-nowrap text-[13px] text-base-content/55 md:table-cell">{{ order.job.created }}</td>
-            <td class="text-right">
-              {% if order.invoice and status in ('pending', 'awaiting_payment', 'partially_paid', 'review') %}
-              <a href="/app/settings/billing/invoices/{{ order.invoice.id }}" class="btn btn-sm btn-primary whitespace-nowrap">Pay</a>
-              {% else %}
-              <a href="/app/translations/{{ order.job.id }}" class="link link-accent whitespace-nowrap">View</a>
-              {% endif %}
-            </td>
-          </tr>
-          {% else %}
-          <tr><td colspan="7" class="py-10 text-center text-base-content/45">No book orders yet.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+  <div class="bf-stack">
+    <div class="bf-card">
+      <div class="bf-card-head">
+        <h2 class="bf-card-title">Book orders</h2>
+      </div>
+      <div class="bf-table-wrap">
+        <table class="bf-table">
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th class="hidden sm:table-cell">Pages</th>
+              <th class="hidden sm:table-cell">Blocks</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th class="hidden md:table-cell">When</th>
+              <th><span class="bf-sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            {% set status = order.status.value if order.status.value is defined else order.status|string %}
+            {% set status_l = status|lower %}
+            <tr>
+              <td><a class="bf-row-link" href="/app/translations/{{ order.job.id }}">{{ order.book }}</a></td>
+              <td class="hidden num sm:table-cell">{{ order.pages }}</td>
+              <td class="hidden num sm:table-cell">{{ order.blocks }}</td>
+              <td class="num">{% if order.amount %}${{ '%.0f'|format(order.amount) }}{% else %}—{% endif %}</td>
+              <td class="whitespace-nowrap">
+                {% if status_l in known_statuses %}
+                  {{ status_badge(status_l) }}
+                {% else %}
+                  <span class="text-sm">{{ status }}</span>
+                {% endif %}
+              </td>
+              <td class="hidden whitespace-nowrap text-sm text-muted-foreground md:table-cell">{{ order.job.created }}</td>
+              <td class="text-end">
+                {% if order.invoice and status_l in ('pending', 'awaiting_payment', 'partially_paid', 'review') %}
+                <a href="/app/settings/billing/invoices/{{ order.invoice.id }}" class="btn-bf btn-bf-primary bf-btn-sm whitespace-nowrap">Pay</a>
+                {% else %}
+                <a href="/app/translations/{{ order.job.id }}" class="bf-row-link whitespace-nowrap">View</a>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="cell-empty">No book orders yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
 
-  {% if invoices %}
-  <div class="card card-border overflow-hidden bg-base-100">
-    <div class="border-b border-base-300 px-5 py-4"><h2 class="text-[15px] font-semibold tracking-[-0.01em]">Payment records</h2></div>
-    <div class="overflow-x-auto">
-      <table class="table">
-        <thead>
-          <tr>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Invoice</th>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Amount</th>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Status</th>
-            <th class="hidden text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45 sm:table-cell">Created</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for invoice in invoices %}
-          <tr>
-            <td class="font-mono text-[12px]">{{ invoice.reference }}</td>
-            <td class="font-mono text-[12px]">${{ '%.2f'|format(invoice.amount) }}</td>
-            <td>{{ status_badge(invoice.status) }}</td>
-            <td class="hidden whitespace-nowrap text-[13px] text-base-content/55 sm:table-cell">{{ invoice.created }}</td>
-            <td class="text-right"><a href="/app/settings/billing/invoices/{{ invoice.id }}" class="link link-accent whitespace-nowrap">Open</a></td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    {% if invoices %}
+    <div class="bf-card">
+      <div class="bf-card-head">
+        <h2 class="bf-card-title">Payment records</h2>
+      </div>
+      <div class="bf-table-wrap">
+        <table class="bf-table">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th class="hidden sm:table-cell">Created</th>
+              <th><span class="bf-sr-only">Open</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for invoice in invoices %}
+            {% set inv_status = invoice.status.value if invoice.status.value is defined else invoice.status|string %}
+            <tr>
+              <td class="num">{{ invoice.reference }}</td>
+              <td class="num">${{ '%.2f'|format(invoice.amount) }}</td>
+              <td>{{ status_badge(inv_status) }}</td>
+              <td class="hidden whitespace-nowrap text-sm text-muted-foreground sm:table-cell">{{ invoice.created }}</td>
+              <td class="text-end"><a href="/app/settings/billing/invoices/{{ invoice.id }}" class="bf-row-link whitespace-nowrap">Open</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
+    {% endif %}
   </div>
-  {% endif %}
-</section>
+</div>
 {% endblock %}

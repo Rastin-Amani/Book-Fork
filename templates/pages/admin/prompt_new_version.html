@@ -1,41 +1,54 @@
 {% extends "layouts/base.html" %}
 {% block title %}New prompt version · Admin{% endblock %}
 {% block content %}
-<section class="mx-auto max-w-2xl space-y-6">
-  <div class="breadcrumbs min-w-0 max-w-full overflow-x-auto text-[12px] text-base-content/45">
-    <ul>
-      <li><a href="/admin">Admin</a></li>
-      <li><a href="/admin/prompt-templates">Prompt templates</a></li>
-      <li class="text-base-content/70">New version</li>
-    </ul>
-  </div>
-  <header class="space-y-2">
-    <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Admin</p>
-    <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">New version of &ldquo;{{ template.name }}&rdquo;</h1>
-    <p class="text-[14px] leading-relaxed text-base-content/60">Existing jobs keep referencing their original version.</p>
-  </header>
+<div class="bf-wrap bf-page">
+  <div class="bf-narrow">
+    <nav class="bf-crumbs" aria-label="Breadcrumb">
+      <a href="/admin">Admin</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="/admin/prompt-templates">Prompt templates</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span class="current">New version</span>
+    </nav>
 
-  <form method="post" action="/admin/prompt-templates/{{ template.id }}/new-version" class="card card-border bg-base-100">
-    <div class="card-body gap-5 p-6">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <div class="grid gap-5 sm:grid-cols-2">
-        <label class="block"><span class="mb-1.5 block text-[13px] font-medium">Version</span>
-          <input class="input w-full" value="{{ next_version }}" disabled></label>
-        <label class="block"><span class="mb-1.5 block text-[13px] font-medium">Status</span>
-          <select class="select w-full" name="status">
-            <option value="draft">Draft</option>
-            <option value="active">Active</option>
-          </select></label>
+    <header class="bf-page-head">
+      <div>
+        <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Admin</p>
+        <h1 class="bf-title-sm">New version of &ldquo;{{ template.name }}&rdquo;</h1>
+        <p class="bf-lead">Existing jobs keep referencing their original version.</p>
       </div>
-      <label class="block"><span class="mb-1.5 block text-[13px] font-medium">Body</span>
-        <textarea class="textarea w-full font-mono text-[13px]" name="body" rows="12" required></textarea></label>
-      <label class="block"><span class="mb-1.5 block text-[13px] font-medium">Notes <span class="font-normal text-base-content/40">(optional)</span></span>
-        <textarea class="textarea w-full" name="notes" rows="2"></textarea></label>
-      <div class="flex items-center gap-2 pt-1">
-        <button class="btn btn-primary" type="submit">Create version</button>
-        <a class="btn btn-ghost" href="/admin/prompt-templates">Cancel</a>
+    </header>
+
+    <form method="post" action="/admin/prompt-templates/{{ template.id }}/new-version" class="bf-card" data-enhance-form>
+      <div class="bf-card-pad bf-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="bf-form-grid bf-form-grid-2">
+          <label class="block">
+            <span class="bf-label">Version</span>
+            <input class="bf-input" value="{{ next_version }}" disabled>
+          </label>
+          <label class="block">
+            <span class="bf-label">Status</span>
+            <select class="bf-select" name="status">
+              <option value="draft">Draft</option>
+              <option value="active">Active</option>
+            </select>
+          </label>
+        </div>
+        <label class="block">
+          <span class="bf-label">Body</span>
+          <textarea class="bf-textarea bf-input-mono" name="body" rows="12" required></textarea>
+        </label>
+        <label class="block">
+          <span class="bf-label">Notes <span class="opt">(optional)</span></span>
+          <textarea class="bf-textarea" name="notes" rows="2"></textarea>
+        </label>
+        <div class="bf-form-actions">
+          <button class="btn-bf btn-bf-primary" type="submit">Create version</button>
+          <a class="btn-bf btn-bf-ghost" href="/admin/prompt-templates">Cancel</a>
+        </div>
       </div>
-    </div>
-  </form>
-</section>
+    </form>
+  </div>
+</div>
 {% endblock %}

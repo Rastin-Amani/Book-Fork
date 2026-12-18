@@ -2,11 +2,13 @@
 {% from "components/icons.html" import icon %}
 {% block title %}Settings · {{ app_name }}{% endblock %}
 {% block content %}
-<section class="space-y-8">
-  <header class="space-y-2">
-    <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Workspace</p>
-    <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">Settings</h1>
-    <p class="text-[14px] leading-relaxed text-base-content/60">{{ workspace.name }} — configuration for languages, profiles, billing and integrations.</p>
+<div class="bf-wrap bf-page">
+  <header class="bf-page-head">
+    <div>
+      <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Workspace</p>
+      <h1 class="bf-title-sm">Settings</h1>
+      <p class="bf-lead">{{ workspace.name }} — configuration for languages, profiles, billing and integrations.</p>
+    </div>
   </header>
 
   {% set groups = [
@@ -17,21 +19,19 @@
     ('Glossaries', 'Preferred and forbidden terminology.', '/app/glossaries', 'book'),
     ('Translation memory', 'Reusable approved segment pairs.', '/app/translation-memory', 'database'),
   ] %}
-  <div class="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <div class="bf-cards bf-cards-3 bf-stagger">
     {% for title, body, href, ic in groups %}
-    <a href="{{ href }}" class="card card-border group min-w-0 bg-base-100 transition-colors hover:border-base-content/25">
-      <div class="card-body gap-4 p-5">
-        <div class="flex items-start justify-between gap-3">
-          <span class="grid size-10 place-items-center rounded-field bg-base-200 text-base-content/60">{{ icon(ic, 'size-5') }}</span>
-          <span class="text-base-content/30 transition-transform duration-200 group-hover:translate-x-0.5">{{ icon('arrow-right', 'size-4') }}</span>
-        </div>
-        <div>
-          <h2 class="text-[15px] font-semibold tracking-[-0.01em]">{{ title | safe }}</h2>
-          <p class="mt-1 text-[13px] leading-relaxed text-base-content/55">{{ body }}</p>
-        </div>
+    <a href="{{ href }}" class="bf-link-card">
+      <div class="bf-link-card-top">
+        <span class="bf-icon-box">{{ icon(ic, 'size-5') }}</span>
+        <span class="bf-arrow">{{ icon('arrow-right', 'size-4') }}</span>
+      </div>
+      <div>
+        <h2>{{ title }}</h2>
+        <p>{{ body }}</p>
       </div>
     </a>
     {% endfor %}
   </div>
-</section>
+</div>
 {% endblock %}

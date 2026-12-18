@@ -1,8 +1,8 @@
 {#
-  Minimal stroke icon set (24x24, currentColor, 1.6 weight) so the interface
+  Minimal stroke icon set (24x24, currentColor, 1.7 weight) so the interface
   stays crisp and flat without an icon-font dependency.
 #}
-{% macro icon(name, klass='h-4 w-4') %}
+{% macro icon(name, klass='size-4') %}
 <svg class="{{ klass }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 {%- if name == 'grid' -%}
 <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>

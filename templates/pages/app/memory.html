@@ -2,36 +2,38 @@
 {% from "components/icons.html" import icon %}
 {% block title %}Translation memory · {{ app_name }}{% endblock %}
 {% block content %}
-<section class="space-y-8">
-  <header class="space-y-2">
-    <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Reuse</p>
-    <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">Translation memory</h1>
-    <p class="text-[14px] leading-relaxed text-base-content/60">Approved segment pairs Book Fork can reuse across jobs.</p>
+<div class="bf-wrap bf-page">
+  <header class="bf-page-head">
+    <div>
+      <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Reuse</p>
+      <h1 class="bf-title-sm">Translation memory</h1>
+      <p class="bf-lead">Approved segment pairs Book Fork can reuse across jobs.</p>
+    </div>
   </header>
 
   {% if entries %}
-  <div class="card card-border overflow-hidden bg-base-100">
-    <div class="overflow-x-auto">
-      <table class="table">
+  <div class="bf-card">
+    <div class="bf-table-wrap">
+      <table class="bf-table">
         <thead>
           <tr>
-            <th class="hidden text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45 sm:table-cell">Pair</th>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Source</th>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Translation</th>
-            <th class="hidden text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45 sm:table-cell">Approved</th>
+            <th class="hidden sm:table-cell">Pair</th>
+            <th>Source</th>
+            <th>Translation</th>
+            <th class="hidden sm:table-cell">Approved</th>
           </tr>
         </thead>
         <tbody>
           {% for entry in entries %}
           <tr>
-            <td class="hidden whitespace-nowrap font-mono text-[12px] uppercase sm:table-cell">{{ entry.source_language }} &rarr; {{ entry.target_language }}</td>
-            <td class="max-w-[9rem] truncate text-base-content/65 sm:max-w-xs">{{ entry.source_text }}</td>
+            <td class="num hidden whitespace-nowrap uppercase sm:table-cell">{{ entry.source_language }} &rarr; {{ entry.target_language }}</td>
+            <td class="max-w-[9rem] truncate text-muted-foreground sm:max-w-xs">{{ entry.source_text }}</td>
             <td class="max-w-[9rem] truncate font-medium sm:max-w-xs">{{ entry.translation }}</td>
             <td class="hidden sm:table-cell">
               {% if entry.approved %}
-              <span class="badge badge-sm border-success/25 bg-success/10 text-success">yes</span>
+              <span class="bf-badge is-success">yes</span>
               {% else %}
-              <span class="badge badge-sm border-base-300 bg-base-200 text-base-content/60">no</span>
+              <span class="bf-badge">no</span>
               {% endif %}
             </td>
           </tr>
@@ -41,13 +43,13 @@
     </div>
   </div>
   {% else %}
-  <div class="card card-border bg-base-100">
-    <div class="card-body items-center px-6 py-20 text-center">
-      <span class="grid size-12 place-items-center rounded-field bg-base-200 text-base-content/40">{{ icon('database', 'size-6') }}</span>
-      <h2 class="mt-1 text-[17px] font-semibold tracking-[-0.01em]">No memory entries yet</h2>
-      <p class="max-w-sm text-[14px] leading-relaxed text-base-content/60">Save translations to memory during a job and they will appear here.</p>
+  <div class="bf-card">
+    <div class="bf-empty">
+      <span class="bf-icon-box">{{ icon('database', 'size-5') }}</span>
+      <h2 class="bf-empty-title">No memory entries yet</h2>
+      <p class="bf-empty-text">Save translations to memory during a job and they will appear here.</p>
     </div>
   </div>
   {% endif %}
-</section>
+</div>
 {% endblock %}

@@ -3,36 +3,52 @@
 {% from "components/status.html" import status_badge %}
 {% block title %}{{ document.display_name or document.original_filename }} · {{ app_name }}{% endblock %}
 {% block content %}
-<section class="space-y-8">
-  <div class="breadcrumbs min-w-0 max-w-full overflow-x-auto text-[12px] text-base-content/45">
-    <ul>
-      <li><a href="/app/documents">Documents</a></li>
-      <li class="text-base-content/70">Source</li>
-    </ul>
-  </div>
+<div class="bf-wrap bf-page">
+  <nav class="bf-crumbs" aria-label="Breadcrumb">
+    <a href="/app/documents">Documents</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span class="current">Source</span>
+  </nav>
 
-  <header class="flex flex-wrap items-end justify-between gap-4">
-    <div class="space-y-2">
-      <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Document</p>
-      <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">{{ document.display_name or document.original_filename }}</h1>
-      <div>{{ status_badge(document.status) }}</div>
+  <header class="bf-page-head" style="margin-bottom:1.5rem">
+    <div>
+      <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Document</p>
+      <h1 class="bf-title-sm">{{ document.display_name or document.original_filename }}</h1>
+      <div style="margin-top:0.75rem">{{ status_badge(document.status) }}</div>
     </div>
     <div class="flex flex-wrap gap-2">
-      <a class="btn btn-sm gap-1.5" hx-boost="false" href="/app/documents/{{ document.id }}/source">{{ icon('download', 'size-4') }} Download source</a>
-      <a class="btn btn-primary btn-sm gap-1.5" href="/app/translations/new?document_id={{ document.id }}">{{ icon('translate', 'size-4') }} Translate</a>
+      <a class="btn-bf btn-bf-outline btn-bf-sm" href="/app/documents/{{ document.id }}/source">
+        {{ icon('download', 'size-4') }} Download source
+      </a>
+      <a class="btn-bf btn-bf-primary btn-bf-sm" href="/app/translations/new?document_id={{ document.id }}">
+        {{ icon('translate', 'size-4') }} Translate
+      </a>
     </div>
   </header>
 
-  <div class="card card-border bg-base-100">
-    <div class="card-body p-6">
-      <dl class="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
-        <div><dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-base-content/45">Type</dt><dd class="mt-1.5 text-[14px] uppercase tracking-[0.03em]">{{ document.document_type or '—' }}</dd></div>
-        <div><dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-base-content/45">Size</dt><dd class="mt-1.5 text-[14px]">{{ document.file_size | filesize }}</dd></div>
-        <div><dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-base-content/45">Source language</dt><dd class="mt-1.5 text-[14px]">{{ document.source_language or '—' }}</dd></div>
-        <div><dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-base-content/45">Detected</dt><dd class="mt-1.5 text-[14px]">{{ document.detected_language or '—' }}</dd></div>
-        <div class="col-span-2 sm:col-span-1"><dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-base-content/45">Filename</dt><dd class="mt-1.5 truncate text-[14px]">{{ document.original_filename or '—' }}</dd></div>
-      </dl>
-    </div>
+  <div class="bf-card bf-card-pad">
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+      <div>
+        <dt class="bf-stat-label">Type</dt>
+        <dd style="margin-top:0.4rem;font-size:0.875rem;text-transform:uppercase;letter-spacing:0.03em">{{ document.document_type or '—' }}</dd>
+      </div>
+      <div>
+        <dt class="bf-stat-label">Size</dt>
+        <dd style="margin-top:0.4rem;font-size:0.875rem">{{ document.file_size | filesize }}</dd>
+      </div>
+      <div>
+        <dt class="bf-stat-label">Source language</dt>
+        <dd style="margin-top:0.4rem;font-size:0.875rem">{{ document.source_language or '—' }}</dd>
+      </div>
+      <div>
+        <dt class="bf-stat-label">Detected</dt>
+        <dd style="margin-top:0.4rem;font-size:0.875rem">{{ document.detected_language or '—' }}</dd>
+      </div>
+      <div class="col-span-2 sm:col-span-1">
+        <dt class="bf-stat-label">Filename</dt>
+        <dd style="margin-top:0.4rem;font-size:0.875rem" class="truncate">{{ document.original_filename or '—' }}</dd>
+      </div>
+    </dl>
   </div>
-</section>
+</div>
 {% endblock %}

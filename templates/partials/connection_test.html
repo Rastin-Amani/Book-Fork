@@ -1,6 +1,11 @@
+{% set status = result.status.value if result.status.value is defined else result.status|string %}
 {% if result.ok %}
-<span class="inline-flex items-center gap-1.5 text-[12.5px] text-success"><span class="size-1.5 rounded-full bg-success"></span>{{ result.status.value }}</span>
+<span class="bf-test-result is-ok" title="{{ result.message }}">
+  <span class="dot" aria-hidden="true"></span>{{ status }}
+</span>
 {% else %}
-<span class="inline-flex items-center gap-1.5 text-[12.5px] text-error"><span class="size-1.5 rounded-full bg-error"></span>{{ result.status.value }}</span>
+<span class="bf-test-result is-fail" title="{{ result.message }}">
+  <span class="dot" aria-hidden="true"></span>{{ status }}
+</span>
 {% endif %}
-<span class="ms-1 text-[12px] text-base-content/45">{{ result.message }}</span>
+<span class="ms-1 text-xs text-muted-foreground">{{ result.message }}</span>

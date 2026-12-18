@@ -1,44 +1,52 @@
 {% extends "layouts/base.html" %}
 {% block title %}Profiles · {{ app_name }}{% endblock %}
 {% block content %}
-<section class="space-y-8">
-  <div class="breadcrumbs min-w-0 max-w-full overflow-x-auto text-[12px] text-base-content/45">
-    <ul>
-      <li><a href="/app/settings">Settings</a></li>
-      <li class="text-base-content/70">Profiles</li>
-    </ul>
-  </div>
-  <header class="space-y-2">
-    <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Quality</p>
-    <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">Translation profiles</h1>
-    <p class="text-[14px] leading-relaxed text-base-content/60">Quality modes and segmentation available to this workspace.</p>
+<div class="bf-wrap bf-page">
+  <nav class="bf-crumbs" aria-label="Breadcrumb">
+    <a href="/app/settings">Settings</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span class="current">Profiles</span>
+  </nav>
+  <header class="bf-page-head">
+    <div>
+      <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Quality</p>
+      <h1 class="bf-title-sm">Translation profiles</h1>
+      <p class="bf-lead">Quality modes and segmentation available to this workspace.</p>
+    </div>
   </header>
 
-  <div class="card card-border overflow-hidden bg-base-100">
-    <div class="overflow-x-auto">
-      <table class="table">
+  <div class="bf-card">
+    <div class="bf-table-wrap">
+      <table class="bf-table">
         <thead>
           <tr>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Name</th>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Quality</th>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Default</th>
-            <th class="hidden text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45 sm:table-cell">Segmentation</th>
+            <th>Name</th>
+            <th>Quality</th>
+            <th>Default</th>
+            <th class="hidden sm:table-cell">Segmentation</th>
           </tr>
         </thead>
         <tbody>
           {% for profile in profiles %}
+          {% set quality = profile.quality_mode.value if profile.quality_mode.value is defined else profile.quality_mode|string %}
           <tr>
             <td class="font-medium">{{ profile.name }}</td>
-            <td><span class="badge badge-sm border-info/25 bg-info/10 uppercase tracking-[0.04em] text-info">{{ profile.quality_mode.value }}</span></td>
-            <td>{% if profile.is_system_default %}<span class="inline-flex items-center gap-1.5 text-[12.5px] text-success"><span class="size-1.5 rounded-full bg-success"></span>yes</span>{% else %}<span class="text-base-content/35">no</span>{% endif %}</td>
-            <td class="hidden font-mono text-[12px] text-base-content/60 sm:table-cell">{{ (profile.segmentation_strategy or {}).get('type', '—') }}</td>
+            <td><span class="bf-badge is-info">{{ quality }}</span></td>
+            <td>
+              {% if profile.is_system_default %}
+              <span class="bf-status-dot is-on">yes</span>
+              {% else %}
+              <span class="text-muted-foreground">no</span>
+              {% endif %}
+            </td>
+            <td class="hidden num sm:table-cell">{{ (profile.segmentation_strategy or {}).get('type', '—') }}</td>
           </tr>
           {% else %}
-          <tr><td colspan="4" class="py-10 text-center text-base-content/45">No profiles available.</td></tr>
+          <tr><td colspan="4" class="cell-empty">No profiles available.</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
-</section>
+</div>
 {% endblock %}

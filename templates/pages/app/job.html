@@ -2,37 +2,33 @@
 {% from "components/icons.html" import icon %}
 {% block title %}Translation · {{ app_name }}{% endblock %}
 {% block content %}
-<section class="space-y-8">
-  <div class="breadcrumbs min-w-0 max-w-full overflow-x-auto text-[12px] text-base-content/45">
-    <ul>
-      <li><a href="/app/translations">Translations</a></li>
-      <li class="text-base-content/70">Job</li>
-    </ul>
-  </div>
+<div class="bf-wrap bf-page">
+  <nav class="bf-crumbs" aria-label="Breadcrumb">
+    <a href="/app/translations">Translations</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span class="current">Job</span>
+  </nav>
 
-  <header class="flex flex-wrap items-end justify-between gap-4">
-    <div class="space-y-2">
-      <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Translation</p>
-      <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">{{ document.display_name or document.original_filename }}</h1>
-      <p class="flex flex-wrap items-center gap-2 text-[14px] text-base-content/60">
-        <span class="font-medium text-base-content">{{ job.source_language or '?' }} &rarr; {{ job.target_language }}</span>
-        <span class="text-base-content/25">/</span>
-        <span class="font-mono text-[12px]">{{ job.snapshot.get('model_identifier') or job.model or 'auto model' }}</span>
+  <header class="bf-page-head" style="margin-bottom:1.5rem">
+    <div>
+      <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Translation</p>
+      <h1 class="bf-title-sm">{{ document.display_name or document.original_filename }}</h1>
+      <p class="bf-lead" style="margin-top:0.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem">
+        <span style="font-weight:500;color:var(--foreground)">{{ job.source_language or '?' }} &rarr; {{ job.target_language }}</span>
+        <span style="opacity:0.35">/</span>
+        <span class="bf-mono">{{ job.snapshot.get('model_identifier') or job.model or 'auto model' }}</span>
       </p>
     </div>
-    <a class="btn btn-sm gap-1.5" href="/app/translations/{{ job.id }}/review">{{ icon('list', 'size-4') }} Review segments</a>
+    <a class="btn-bf btn-bf-outline btn-bf-sm" href="/app/translations/{{ job.id }}/review">
+      {{ icon('list', 'size-4') }} Review segments
+    </a>
   </header>
 
-  <div class="card card-border bg-base-100">
-    <div class="card-body p-6">
-      <div id="job-status"
-           hx-get="/app/translations/{{ job.id }}/status"
-           hx-trigger="every 2s [document.getElementById('job-active')?.value === '1']"
-           hx-target="this"
-           hx-swap="innerHTML">
-        {% include "partials/job_status.html" %}
-      </div>
+  <div class="bf-card bf-card-pad">
+    <div data-island="job-status"
+         data-props='{{ {"job": job_payload, "csrfToken": csrf_token}|tojson }}'>
+      {% include "partials/job_status.html" %}
     </div>
   </div>
-</section>
+</div>
 {% endblock %}

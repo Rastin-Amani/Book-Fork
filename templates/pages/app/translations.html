@@ -3,27 +3,29 @@
 {% from "components/status.html" import status_badge %}
 {% block title %}Translations · {{ app_name }}{% endblock %}
 {% block content %}
-<section class="space-y-8">
-  <header class="flex flex-wrap items-end justify-between gap-4">
-    <div class="space-y-2">
-      <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Jobs</p>
-      <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">Translations</h1>
-      <p class="text-[14px] leading-relaxed text-base-content/60">Every job in this workspace, newest first.</p>
+<div class="bf-wrap bf-page">
+  <header class="bf-page-head">
+    <div>
+      <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Jobs</p>
+      <h1 class="bf-title-sm">Translations</h1>
+      <p class="bf-lead">Every job in this workspace, newest first.</p>
     </div>
-    <a href="/app/translations/new" class="btn btn-primary gap-1.5">{{ icon('plus', 'size-4') }} New translation</a>
+    <a href="/app/translations/new" class="btn-bf btn-bf-primary">
+      {{ icon('plus', 'size-4') }} New translation
+    </a>
   </header>
 
   {% if jobs %}
-  <div class="card card-border overflow-hidden bg-base-100">
-    <div class="overflow-x-auto">
-      <table class="table">
+  <div class="bf-card">
+    <div class="bf-table-wrap">
+      <table class="bf-table">
         <thead>
           <tr>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Pair</th>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Status</th>
-            <th class="hidden text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45 md:table-cell">Segments</th>
-            <th class="hidden text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45 sm:table-cell">Progress</th>
-            <th></th>
+            <th>Pair</th>
+            <th>Status</th>
+            <th class="hidden md:table-cell">Segments</th>
+            <th class="hidden sm:table-cell">Progress</th>
+            <th><span class="bf-sr-only">Open</span></th>
           </tr>
         </thead>
         <tbody>
@@ -31,14 +33,16 @@
           <tr>
             <td class="whitespace-nowrap font-medium">{{ job.source_language or '?' }} &rarr; {{ job.target_language }}</td>
             <td>{{ status_badge(job.status) }}</td>
-            <td class="hidden font-mono text-[12px] md:table-cell">{{ job.completed_segments or 0 }}/{{ job.total_segments or 0 }}{% if job.failed_segments %} <span class="text-error">&middot; {{ job.failed_segments }} failed</span>{% endif %}</td>
+            <td class="hidden md:table-cell num">{{ job.completed_segments or 0 }}/{{ job.total_segments or 0 }}{% if job.failed_segments %} · <span class="text-destructive">{{ job.failed_segments }} failed</span>{% endif %}</td>
             <td class="hidden sm:table-cell">
               <div class="flex items-center gap-2.5">
-                <progress class="progress progress-primary h-1.5 w-16 sm:w-24" value="{{ job.progress or 0 }}" max="100"></progress>
-                <span class="font-mono text-[11px] text-base-content/45">{{ '%.0f'|format(job.progress or 0) }}%</span>
+                <div class="bf-progress is-thin" style="width:5.5rem">
+                  <span style="width:{{ job.progress or 0 }}%"></span>
+                </div>
+                <span class="bf-mono">{{ '%.0f'|format(job.progress or 0) }}%</span>
               </div>
             </td>
-            <td class="text-right"><a href="/app/translations/{{ job.id }}" class="link link-accent whitespace-nowrap">Open</a></td>
+            <td class="text-end"><a href="/app/translations/{{ job.id }}" class="bf-row-link whitespace-nowrap">Open</a></td>
           </tr>
           {% endfor %}
         </tbody>
@@ -46,14 +50,14 @@
     </div>
   </div>
   {% else %}
-  <div class="card card-border bg-base-100">
-    <div class="card-body items-center px-6 py-20 text-center">
-      <span class="grid size-12 place-items-center rounded-field bg-base-200 text-base-content/40">{{ icon('translate', 'size-6') }}</span>
-      <h2 class="mt-1 text-[17px] font-semibold tracking-[-0.01em]">No translations yet</h2>
-      <p class="max-w-sm text-[14px] leading-relaxed text-base-content/60">Upload an EPUB or PDF and Book Fork will handle the rest.</p>
-      <a href="/app/translations/new" class="btn btn-outline btn-sm mt-2">Start a translation</a>
+  <div class="bf-card">
+    <div class="bf-empty">
+      <span class="bf-icon-box">{{ icon('translate', 'size-5') }}</span>
+      <h3 class="bf-empty-title">No translations yet</h3>
+      <p class="bf-empty-text">Upload an EPUB or PDF and Book Fork will handle the rest.</p>
+      <a href="/app/translations/new" class="btn-bf btn-bf-outline btn-bf-sm">Start a translation</a>
     </div>
   </div>
   {% endif %}
-</section>
+</div>
 {% endblock %}

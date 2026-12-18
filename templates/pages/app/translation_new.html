@@ -2,135 +2,132 @@
 {% from "components/icons.html" import icon %}
 {% block title %}New translation · {{ app_name }}{% endblock %}
 {% block content %}
-<section class="mx-auto max-w-5xl space-y-6">
-  <div class="breadcrumbs min-w-0 max-w-full overflow-x-auto text-[12px] text-base-content/45">
-    <ul>
-      <li><a href="/app/translations">Translations</a></li>
-      <li class="text-base-content/70">New</li>
-    </ul>
-  </div>
-  <header class="space-y-2">
-    <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Workflow</p>
-    <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">New translation</h1>
-    <p class="text-[14px] leading-relaxed text-base-content/60">Upload or pick a document, choose the pair, then start. Free with your key · $7 per managed book.</p>
+<div class="bf-wrap bf-page">
+  <nav class="bf-crumbs" aria-label="Breadcrumb">
+    <a href="/app/translations">Translations</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span class="current">New</span>
+  </nav>
+
+  <header style="margin-bottom:1.5rem">
+    <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Workflow</p>
+    <h1 class="bf-title-sm">New translation</h1>
+    <p class="bf-lead">Upload or pick a document, choose the pair, then start. Free with your key · $7 per managed book.</p>
   </header>
 
-  <form id="translate-form" hx-post="/app/translations" hx-encoding="multipart/form-data"
-        hx-target="#estimate" hx-swap="innerHTML"
-        class="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+  <form id="translate-form" method="post" action="/app/translations" enctype="multipart/form-data"
+        class="bf-grid bf-grid-aside">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
-    <div class="card card-border min-w-0 bg-base-100">
-      <div class="card-body gap-0 p-0">
-        <section class="space-y-5 p-6">
-          <div class="flex items-center gap-2.5">
-            <span class="grid size-6 place-items-center rounded-full bg-neutral text-[11px] font-semibold text-neutral-content">1</span>
-            <h2 class="text-[16px] font-semibold tracking-[-0.01em]">Document</h2>
-          </div>
-          <div class="grid gap-5 sm:grid-cols-2">
-            <label class="block">
-              <span class="mb-1.5 block text-[13px] font-medium">Upload EPUB or PDF</span>
-              <input class="file-input w-full" type="file" name="upload" accept=".epub,.pdf">
-            </label>
-            <label class="block">
-              <span class="mb-1.5 block text-[13px] font-medium">…or use an existing document</span>
-              <select class="select w-full" name="document_id">
-                <option value="">—</option>
-                {% for doc in documents %}
-                <option value="{{ doc.id }}" {% if request.query_params.get('document_id') == doc.id %}selected{% endif %}>{{ doc.display_name or doc.original_filename }}</option>
-                {% endfor %}
-              </select>
-            </label>
-          </div>
-        </section>
-
-        <section class="space-y-5 border-t border-base-300 p-6">
-          <div class="flex items-center gap-2.5">
-            <span class="grid size-6 place-items-center rounded-full bg-neutral text-[11px] font-semibold text-neutral-content">2</span>
-            <h2 class="text-[16px] font-semibold tracking-[-0.01em]">Languages</h2>
-          </div>
-          <div class="grid gap-5 sm:grid-cols-2">
-            <label class="block">
-              <span class="mb-1.5 block text-[13px] font-medium">Source language</span>
-              <select class="select w-full" name="source_language">
-                <option value="auto">Auto-detect</option>
-                {% for lang in languages %}
-                <option value="{{ lang.tag }}" data-dir="{{ lang.direction.value }}">{{ lang.native_name or lang.name }} — {{ lang.name }}</option>
-                {% endfor %}
-              </select>
-            </label>
-            <label class="block">
-              <span class="mb-1.5 block text-[13px] font-medium">Target language</span>
-              <select class="select w-full" name="target_language" required>
-                <option value="">Choose…</option>
-                {% for lang in languages %}
-                <option value="{{ lang.tag }}" data-dir="{{ lang.direction.value }}">{{ lang.native_name or lang.name }} — {{ lang.name }}</option>
-                {% endfor %}
-              </select>
-            </label>
-          </div>
-        </section>
-
-        <section class="space-y-5 border-t border-base-300 p-6">
-          <div class="flex items-center gap-2.5">
-            <span class="grid size-6 place-items-center rounded-full bg-neutral text-[11px] font-semibold text-neutral-content">3</span>
-            <h2 class="text-[16px] font-semibold tracking-[-0.01em]">Provider &amp; quality</h2>
-          </div>
-          <div class="grid gap-5 sm:grid-cols-3">
-            <label class="block">
-              <span class="mb-1.5 block text-[13px] font-medium">Provider</span>
-              <select class="select w-full" name="connection_id">
-                <option value="">Auto (Book Fork)</option>
-                {% for conn in connections %}
-                <option value="{{ conn.id }}">{{ conn.name }}{% if conn.billing_mode.value == 'own_api' %} (your API){% endif %}</option>
-                {% endfor %}
-              </select>
-            </label>
-            <label class="block">
-              <span class="mb-1.5 block text-[13px] font-medium">Profile</span>
-              <select class="select w-full" name="profile_id">
-                <option value="">Auto</option>
-                {% for profile in profiles %}
-                <option value="{{ profile.id }}">{{ profile.name }}</option>
-                {% endfor %}
-              </select>
-            </label>
-            <label class="block">
-              <span class="mb-1.5 block text-[13px] font-medium">Quality</span>
-              <select class="select w-full" name="quality_mode">
-                <option value="">Auto</option>
-                <option value="best">Best</option>
-                <option value="balanced">Balanced</option>
-                <option value="economy">Economy</option>
-                <option value="fast">Fast</option>
-              </select>
-            </label>
-          </div>
-          <label class="flex items-center gap-2.5 text-[13.5px] text-base-content/65">
-            <input type="checkbox" class="checkbox checkbox-sm" name="persist_memory" value="1">
-            Save translations to memory for reuse
+    <div class="bf-card">
+      <section class="bf-section">
+        <div class="bf-step-head">
+          <span class="bf-step-num">01</span>
+          <h2 class="bf-step-title">Document</h2>
+        </div>
+        <div class="bf-form-grid bf-form-grid-2">
+          <label class="block">
+            <span class="bf-label">Upload EPUB or PDF</span>
+            <input class="bf-file" type="file" name="upload" accept=".epub,.pdf">
           </label>
-        </section>
-      </div>
+          <label class="block">
+            <span class="bf-label">…or use an existing document</span>
+            <select class="bf-select" name="document_id">
+              <option value="">—</option>
+              {% for doc in documents %}
+              <option value="{{ doc.id }}" {% if request.query_params.get('document_id') == doc.id %}selected{% endif %}>{{ doc.display_name or doc.original_filename }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="bf-section">
+        <div class="bf-step-head">
+          <span class="bf-step-num">02</span>
+          <h2 class="bf-step-title">Languages</h2>
+        </div>
+        <div class="bf-form-grid bf-form-grid-2">
+          <label class="block">
+            <span class="bf-label">Source language</span>
+            <select class="bf-select" name="source_language">
+              <option value="auto">Auto-detect</option>
+              {% for lang in languages %}
+              <option value="{{ lang.tag }}" data-dir="{{ lang.direction.value }}">{{ lang.native_name or lang.name }} — {{ lang.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="block">
+            <span class="bf-label">Target language</span>
+            <select class="bf-select" name="target_language" required>
+              <option value="">Choose…</option>
+              {% for lang in languages %}
+              <option value="{{ lang.tag }}" data-dir="{{ lang.direction.value }}">{{ lang.native_name or lang.name }} — {{ lang.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="bf-section">
+        <div class="bf-step-head">
+          <span class="bf-step-num">03</span>
+          <h2 class="bf-step-title">Provider &amp; quality</h2>
+        </div>
+        <div class="bf-form-grid bf-form-grid-3">
+          <label class="block">
+            <span class="bf-label">Provider</span>
+            <select class="bf-select" name="connection_id">
+              <option value="">Auto (Book Fork)</option>
+              {% for conn in connections %}
+              <option value="{{ conn.id }}">{{ conn.name }}{% if conn.billing_mode.value == 'own_api' %} (your API){% endif %}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="block">
+            <span class="bf-label">Profile</span>
+            <select class="bf-select" name="profile_id">
+              <option value="">Auto</option>
+              {% for profile in profiles %}
+              <option value="{{ profile.id }}">{{ profile.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="block">
+            <span class="bf-label">Quality</span>
+            <select class="bf-select" name="quality_mode">
+              <option value="">Auto</option>
+              <option value="best">Best</option>
+              <option value="balanced">Balanced</option>
+              <option value="economy">Economy</option>
+              <option value="fast">Fast</option>
+            </select>
+          </label>
+        </div>
+        <label class="bf-check" style="margin-top:1rem">
+          <input type="checkbox" name="persist_memory" value="1">
+          Save translations to memory for reuse
+        </label>
+      </section>
     </div>
 
-    <aside class="min-w-0 space-y-4 lg:sticky lg:top-24">
-      <div class="card card-border bg-base-100">
-        <div class="card-body gap-4 p-5">
-          <h2 class="text-[16px] font-semibold tracking-[-0.01em]">Run this translation</h2>
-          <p class="text-[13px] leading-relaxed text-base-content/55">
-            Estimate the book first, then start. Your configuration is used exactly as shown.
-          </p>
-          <div class="flex flex-col gap-2">
-            <button type="button" class="btn gap-1.5"
-                    hx-post="/app/translations/estimate" hx-target="#estimate" hx-swap="innerHTML"
-                    hx-include="#translate-form">{{ icon('activity', 'size-4') }} Estimate</button>
-            <button type="submit" class="btn btn-primary gap-1.5">{{ icon('play', 'size-4') }} Start translation</button>
-          </div>
+    <aside class="bf-estimate-aside" data-island="translation-new"
+           data-props='{{ {"csrfToken": csrf_token, "estimateUrl": "/app/translations/estimate", "createUrl": "/app/translations", "formId": "translate-form"}|tojson }}'>
+      <div class="bf-card bf-card-pad">
+        <h2 class="bf-estimate-title">Run this translation</h2>
+        <p class="bf-lead" style="margin-top:0.5rem;font-size:0.8125rem">
+          Estimate the book first, then start. Your configuration is used exactly as shown.
+        </p>
+        <div class="bf-stack-sm" style="margin-top:1rem">
+          <button type="submit" class="btn-bf btn-bf-primary w-full">
+            {{ icon('play', 'size-4') }} Start translation
+          </button>
         </div>
+        <p class="bf-lead" style="margin-top:0.75rem;font-size:0.75rem">
+          Enable JavaScript to estimate the book before starting.
+        </p>
       </div>
-      <div id="estimate"></div>
     </aside>
   </form>
-</section>
+</div>
 {% endblock %}

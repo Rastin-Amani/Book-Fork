@@ -3,73 +3,80 @@
 {% from "components/status.html" import status_badge %}
 {% block title %}Billing · Admin{% endblock %}
 {% block content %}
-<section class="space-y-8">
-  <div class="breadcrumbs min-w-0 max-w-full overflow-x-auto text-[12px] text-base-content/45">
-    <ul>
-      <li><a href="/admin">Admin</a></li>
-      <li class="text-base-content/70">Billing</li>
-    </ul>
-  </div>
-  <header class="space-y-2">
-    <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Operator</p>
-    <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">Open invoices</h1>
-    <p class="text-[14px] leading-relaxed text-base-content/60">
-      Pending and review payments across all workspaces. Reconcile asks Gumroad for the authoritative sale;
-      it never changes an amount or marks a book paid on its own.
-    </p>
+<div class="bf-wrap bf-page">
+  <nav class="bf-crumbs" aria-label="Breadcrumb">
+    <a href="/admin">Admin</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span class="current">Billing</span>
+  </nav>
+
+  <header class="bf-page-head">
+    <div>
+      <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Operator</p>
+      <h1 class="bf-title-sm">Open invoices</h1>
+      <p class="bf-lead">
+        Pending and review payments across all workspaces. Reconcile asks Gumroad for the authoritative sale;
+        it never changes an amount or marks a book paid on its own.
+      </p>
+    </div>
   </header>
 
   {% if error %}
-  <div class="alert alert-error alert-soft items-start text-[13.5px]" role="alert">
-    <span class="mt-0.5">{{ icon('alert', 'size-4') }}</span>
-    <p class="leading-relaxed">{{ error }}</p>
+  <div class="bf-alert is-error" role="alert" style="margin-bottom:1.25rem">
+    {{ icon('alert', 'size-4') }}
+    <p>{{ error }}</p>
   </div>
   {% endif %}
 
-  <div class="card card-border overflow-hidden bg-base-100">
-    <div class="overflow-x-auto">
-      <table class="table">
+  <div class="bf-card">
+    <div class="bf-table-wrap">
+      <table class="bf-table">
         <thead>
           <tr>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Reference</th>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Workspace</th>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Amount</th>
-            <th class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45">Status</th>
-            <th class="hidden text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45 md:table-cell">Provider ref</th>
-            <th class="hidden text-[10.5px] font-semibold uppercase tracking-[0.12em] text-base-content/45 sm:table-cell">Created</th>
-            <th></th>
+            <th>Reference</th>
+            <th>Workspace</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th class="hidden md:table-cell">Provider ref</th>
+            <th class="hidden sm:table-cell">Created</th>
+            <th><span class="bf-sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
           {% for invoice in invoices %}
+          {% set status = invoice.status.value if invoice.status.value is defined else invoice.status|string %}
           <tr>
-            <td class="font-mono text-[12px]">{{ invoice.reference }}</td>
-            <td class="font-mono text-[12px]">{{ invoice.workspace }}</td>
-            <td class="whitespace-nowrap font-mono text-[12px]">${{ '%.2f'|format(invoice.amount) }}</td>
-            <td>{{ status_badge(invoice.status) }}</td>
-            <td class="hidden max-w-[14rem] truncate font-mono text-[12px] md:table-cell">{{ invoice.provider_reference or '—' }}</td>
-            <td class="hidden whitespace-nowrap text-[13px] text-base-content/55 sm:table-cell">{{ invoice.created }}</td>
-            <td class="text-right">
+            <td class="num">{{ invoice.reference }}</td>
+            <td class="num">{{ invoice.workspace }}</td>
+            <td class="num whitespace-nowrap">${{ '%.2f'|format(invoice.amount) }}</td>
+            <td>{{ status_badge(status) }}</td>
+            <td class="num hidden max-w-[14rem] truncate md:table-cell">{{ invoice.provider_reference or '—' }}</td>
+            <td class="hidden whitespace-nowrap text-sm text-muted-foreground sm:table-cell">{{ invoice.created }}</td>
+            <td class="text-end">
               {% if invoice.provider_reference or invoice.correlation_token %}
-              <form method="post" action="/admin/billing/{{ invoice.id }}/reconcile" hx-post="/admin/billing/{{ invoice.id }}/reconcile" hx-swap="none">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <button class="btn btn-ghost btn-xs gap-1" type="submit">{{ icon('refresh', 'size-3') }} Reconcile</button>
-              </form>
+              <div class="actions">
+                <form method="post" action="/admin/billing/{{ invoice.id }}/reconcile" data-enhance-form>
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="btn-bf btn-bf-ghost bf-btn-xs" type="submit">
+                    {{ icon('refresh', 'size-3') }} Reconcile
+                  </button>
+                </form>
+              </div>
               {% else %}
-              <span class="text-[12px] text-base-content/40">No checkout yet</span>
+              <span class="text-xs text-muted-foreground">No checkout yet</span>
               {% endif %}
             </td>
           </tr>
           {% else %}
-          <tr><td colspan="7" class="py-10 text-center text-base-content/45">No open invoices.</td></tr>
+          <tr><td colspan="7" class="cell-empty">No open invoices.</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
 
-  <p class="text-[13px] leading-relaxed text-base-content/55">
-    All invoices: <a class="link link-accent" href="/admin/billing-invoices">billing invoices resource</a>.
+  <p class="bf-lead" style="margin-top:1.25rem;font-size:0.8125rem">
+    All invoices: <a class="bf-link" href="/admin/billing-invoices">billing invoices resource</a>.
   </p>
-</section>
+</div>
 {% endblock %}

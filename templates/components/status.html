@@ -1,15 +1,15 @@
 {% macro status_badge(status) %}
-{%- set s = (status or 'unknown')|lower -%}
+{%- set s = (status|string if status is not none else 'unknown')|lower -%}
 {%- if s in ['completed', 'validated', 'approved', 'active', 'enabled', 'connected', 'paid', 'fulfilled'] -%}
-  {%- set tone = 'border-success/25 bg-success/10 text-success' -%}
+  {%- set tone = 'is-success' -%}
 {%- elif s in ['failed', 'error', 'cancelled', 'forbidden', 'disabled', 'refunded'] -%}
-  {%- set tone = 'border-error/25 bg-error/10 text-error' -%}
-{%- elif s in ['partially_paid', 'review', 'awaiting_payment'] -%}
-  {%- set tone = 'border-warning/25 bg-warning/10 text-warning' -%}
+  {%- set tone = 'is-error' -%}
+{%- elif s in ['partially_paid', 'review', 'awaiting_payment', 'archived'] -%}
+  {%- set tone = 'is-warning' -%}
 {%- elif s in ['queued', 'preparing', 'parsing', 'segmenting', 'translating', 'finalizing', 'cancelling', 'draft', 'pending', 'running', 'in_progress'] -%}
-  {%- set tone = 'border-info/25 bg-info/10 text-info' -%}
+  {%- set tone = 'is-info' -%}
 {%- else -%}
-  {%- set tone = 'border-base-300 bg-base-200 text-base-content/60' -%}
+  {%- set tone = '' -%}
 {%- endif -%}
-<span class="badge badge-sm rounded-field border px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] {{ tone }}">{{ (status or 'unknown')|replace('_', ' ') }}</span>
+<span class="bf-badge {{ tone }}">{{ s|replace('_', ' ') }}</span>
 {% endmacro %}

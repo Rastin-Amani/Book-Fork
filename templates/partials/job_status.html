@@ -1,56 +1,77 @@
 {% from "components/icons.html" import icon %}
 {% from "components/status.html" import status_badge %}
-{% set active = job.status in ['queued','preparing','parsing','segmenting','translating','finalizing','cancelling'] %}
+{% set status = job.status.value if job.status.value is defined else job.status|string %}
+{% set status = status|lower %}
+{% set active = status in ('queued', 'preparing', 'parsing', 'segmenting', 'translating', 'finalizing', 'cancelling') %}
+{% set invoice_id = (((job.metadata or {}).get('order') or {}).get('invoice_id')) %}
 <input id="job-active" type="hidden" value="{{ '1' if active else '0' }}">
-<div class="space-y-5">
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <div class="flex flex-wrap items-center gap-3">
-      {{ status_badge(job.status) }}
-      <span class="text-[13.5px] text-base-content/60">
-        {{ job.completed_segments or 0 }}/{{ job.total_segments or 0 }} segments{% if job.failed_segments %} · <span class="text-error">{{ job.failed_segments }} failed</span>{% endif %}
+<div class="bf-job-status">
+  <div class="bf-job-status-head">
+    <div class="bf-job-status-meta">
+      {{ status_badge(status) }}
+      <span>
+        {{ job.completed_segments or 0 }}/{{ job.total_segments or 0 }} segments{% if job.failed_segments %} · <span style="color:var(--destructive)">{{ job.failed_segments }} failed</span>{% endif %}
       </span>
     </div>
-    <span class="font-mono text-[15px] font-semibold">{{ '%.0f'|format(job.progress or 0) }}%</span>
+    <span class="bf-job-percent">{{ '%.0f'|format(job.progress or 0) }}%</span>
   </div>
 
-  <progress class="progress progress-primary h-2 w-full" value="{{ job.progress or 0 }}" max="100"></progress>
+  <div class="bf-progress" role="progressbar" aria-valuenow="{{ '%.0f'|format(job.progress or 0) }}" aria-valuemin="0" aria-valuemax="100">
+    <span style="width:{{ job.progress or 0 }}%"></span>
+  </div>
 
-  {% if job.status == 'awaiting_payment' %}
-  {% set invoice_id = ((job.metadata or {}).get('order') or {}).get('invoice_id') %}
-  <div class="alert alert-warning alert-soft items-start text-[13.5px]" role="status">
-    <span class="mt-0.5">{{ icon('credit-card', 'size-4') }}</span>
+  {% if status == 'awaiting_payment' %}
+  <div class="bf-alert is-warning" role="status">
+    {{ icon('credit-card', 'size-4') }}
     <div>
-      <p class="font-semibold">Payment required</p>
-      <p class="mt-1 text-base-content/60">This managed book starts translating as soon as its payment is confirmed.</p>
-      {% if invoice_id %}<a class="btn btn-sm btn-primary mt-3" href="/app/settings/billing/invoices/{{ invoice_id }}">Complete payment</a>{% endif %}
+      <p class="bf-alert-title">Payment required</p>
+      <p class="bf-alert-body" style="margin-top:0.2rem">This managed book starts translating as soon as its payment is confirmed.</p>
+      {% if invoice_id %}
+      <a class="btn-bf btn-bf-primary bf-btn-sm" style="margin-top:0.75rem" href="/app/settings/billing/invoices/{{ invoice_id }}">Complete payment</a>
+      {% endif %}
     </div>
   </div>
   {% endif %}
 
   {% if job.error_message %}
-  <div class="alert alert-error alert-soft items-start text-[13.5px]" role="alert">
-    <span class="mt-0.5">{{ icon('alert', 'size-4') }}</span><span>{{ job.error_message }}</span>
+  <div class="bf-alert is-error" role="alert">
+    {{ icon('alert', 'size-4') }}
+    <span>{{ job.error_message }}</span>
   </div>
   {% endif %}
 
-  <div class="flex flex-wrap gap-2">
+  <div class="bf-job-actions">
     {% if active %}
-    <button class="btn btn-sm" hx-post="/app/translations/{{ job.id }}/cancel" hx-target="#job-status" hx-swap="innerHTML" hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'>Cancel</button>
+    <form method="post" action="/app/translations/{{ job.id }}/cancel" data-enhance-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn-bf btn-bf-outline bf-btn-sm" type="submit">Cancel</button>
+    </form>
     {% endif %}
-    {% if job.status == 'failed' %}
-    <button class="btn btn-sm btn-primary gap-1.5" hx-post="/app/translations/{{ job.id }}/retry" hx-target="#job-status" hx-swap="innerHTML" hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'>{{ icon('refresh', 'size-3.5') }} Retry failed</button>
+    {% if status == 'failed' %}
+    <form method="post" action="/app/translations/{{ job.id }}/retry" data-enhance-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn-bf btn-bf-primary bf-btn-sm" type="submit">
+        {{ icon('refresh', 'size-3.5') }} Retry failed
+      </button>
+    </form>
     {% endif %}
     {% if job.output_storage_key %}
-    {% set outputs = (job.metadata or {}).get('outputs') or {} %}
-    {% if outputs %}
-    {% for fmt, label in [('pdf', 'PDF'), ('epub', 'EPUB')] %}
-    {% if outputs.get(fmt) %}
-    <a class="btn btn-sm gap-1.5" hx-boost="false" href="/app/translations/{{ job.id }}/download?format={{ fmt }}" data-umami-event="translation_downloaded" data-umami-event-format="{{ fmt }}">{{ icon('download', 'size-3.5') }} {{ label }}</a>
-    {% endif %}
-    {% endfor %}
-    {% else %}
-    <a class="btn btn-sm gap-1.5" hx-boost="false" href="/app/translations/{{ job.id }}/download" data-umami-event="translation_downloaded" data-umami-event-format="default">{{ icon('download', 'size-3.5') }} Download result</a>
-    {% endif %}
+      {% set outputs = (job.metadata or {}).get('outputs') or {} %}
+      {% if outputs %}
+        {% for fmt, label in [('pdf', 'PDF'), ('epub', 'EPUB')] %}
+          {% if outputs.get(fmt) %}
+          <a class="btn-bf btn-bf-outline bf-btn-sm" href="/app/translations/{{ job.id }}/download?format={{ fmt }}" download
+             data-umami-event="translation_downloaded" data-umami-event-format="{{ fmt }}">
+            {{ icon('download', 'size-3.5') }} {{ label }}
+          </a>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+      <a class="btn-bf btn-bf-outline bf-btn-sm" href="/app/translations/{{ job.id }}/download" download
+         data-umami-event="translation_downloaded" data-umami-event-format="default">
+        {{ icon('download', 'size-3.5') }} Download result
+      </a>
+      {% endif %}
     {% endif %}
   </div>
 </div>

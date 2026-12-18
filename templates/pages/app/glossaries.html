@@ -2,42 +2,42 @@
 {% from "components/icons.html" import icon %}
 {% block title %}Glossaries · {{ app_name }}{% endblock %}
 {% block content %}
-<section class="space-y-8">
-  <header class="flex flex-wrap items-end justify-between gap-4">
-    <div class="space-y-2">
-      <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Terminology</p>
-      <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">Glossaries</h1>
-      <p class="text-[14px] leading-relaxed text-base-content/60">Pin preferred or forbidden terms across every job.</p>
+<div class="bf-wrap bf-page">
+  <header class="bf-page-head">
+    <div>
+      <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Terminology</p>
+      <h1 class="bf-title-sm">Glossaries</h1>
+      <p class="bf-lead">Pin preferred or forbidden terms across every job.</p>
     </div>
-    <a href="/app/glossaries/new" class="btn btn-primary gap-1.5">{{ icon('plus', 'size-4') }} New glossary</a>
+    <a href="/app/glossaries/new" class="btn-bf btn-bf-primary">
+      {{ icon('plus', 'size-4') }} New glossary
+    </a>
   </header>
 
   {% if glossaries %}
-  <div class="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <div class="bf-cards bf-cards-3 bf-stagger">
     {% for glossary in glossaries %}
-    <a href="/app/glossaries/{{ glossary.id }}" class="card card-border group min-w-0 bg-base-100 transition-colors hover:border-base-content/25">
-      <div class="card-body gap-4 p-5">
-        <div class="flex items-start justify-between gap-3">
-          <span class="grid size-10 place-items-center rounded-field bg-base-200 text-base-content/60">{{ icon('book', 'size-5') }}</span>
-          <span class="text-base-content/30 transition-transform duration-200 group-hover:translate-x-0.5">{{ icon('arrow-right', 'size-4') }}</span>
-        </div>
-        <div>
-          <h2 class="truncate text-[15px] font-semibold tracking-[-0.01em]">{{ glossary.name }}</h2>
-          <p class="mt-1 line-clamp-2 text-[13px] leading-relaxed text-base-content/55">{{ glossary.description or 'No description' }}</p>
-        </div>
+    <a href="/app/glossaries/{{ glossary.id }}" class="bf-link-card">
+      <div class="bf-link-card-top">
+        <span class="bf-icon-box">{{ icon('book', 'size-5') }}</span>
+        <span class="bf-arrow">{{ icon('arrow-right', 'size-4') }}</span>
+      </div>
+      <div>
+        <h2 class="truncate">{{ glossary.name }}</h2>
+        <p>{{ glossary.description or 'No description' }}</p>
       </div>
     </a>
     {% endfor %}
   </div>
   {% else %}
-  <div class="card card-border bg-base-100">
-    <div class="card-body items-center px-6 py-20 text-center">
-      <span class="grid size-12 place-items-center rounded-field bg-base-200 text-base-content/40">{{ icon('book', 'size-6') }}</span>
-      <h2 class="mt-1 text-[17px] font-semibold tracking-[-0.01em]">No glossaries yet</h2>
-      <p class="max-w-sm text-[14px] leading-relaxed text-base-content/60">Create one to keep brand names and terminology consistent.</p>
-      <a href="/app/glossaries/new" class="btn btn-outline btn-sm mt-2">Create a glossary</a>
+  <div class="bf-card">
+    <div class="bf-empty">
+      <span class="bf-icon-box">{{ icon('book', 'size-5') }}</span>
+      <h2 class="bf-empty-title">No glossaries yet</h2>
+      <p class="bf-empty-text">Create one to keep brand names and terminology consistent.</p>
+      <a href="/app/glossaries/new" class="btn-bf btn-bf-outline bf-btn-sm">Create a glossary</a>
     </div>
   </div>
   {% endif %}
-</section>
+</div>
 {% endblock %}

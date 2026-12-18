@@ -1,62 +1,63 @@
 {% extends "layouts/base.html" %}
-{% from "components/icons.html" import icon %}
 {% block title %}Add provider · {{ app_name }}{% endblock %}
 {% block content %}
-<section class="mx-auto max-w-2xl space-y-6">
-  <div class="breadcrumbs min-w-0 max-w-full overflow-x-auto text-[12px] text-base-content/45">
-    <ul>
-      <li><a href="/app/providers">Providers</a></li>
-      <li class="text-base-content/70">New</li>
-    </ul>
-  </div>
-  <header class="space-y-2">
-    <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">New connection</p>
-    <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">Add a provider</h1>
-    <p class="text-[14px] leading-relaxed text-base-content/60">Keys are encrypted at rest and never shown again after saving.</p>
-  </header>
+<div class="bf-wrap bf-page">
+  <div class="bf-narrow">
+    <nav class="bf-crumbs" aria-label="Breadcrumb">
+      <a href="/app/providers">Providers</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span class="current">New</span>
+    </nav>
+    <header class="bf-page-head">
+      <div>
+        <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>New connection</p>
+        <h1 class="bf-title-sm">Add a provider</h1>
+        <p class="bf-lead">Keys are encrypted at rest and never shown again after saving.</p>
+      </div>
+    </header>
 
-  <form id="provider-form" hx-post="/app/providers" hx-target="#msg" hx-swap="innerHTML" class="card card-border bg-base-100">
-    <div class="card-body gap-5 p-6">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <div id="msg"></div>
-      <div class="grid gap-5 sm:grid-cols-2">
+    <form id="provider-form" method="post" action="/app/providers" class="bf-card" data-enhance-form>
+      <div class="bf-card-pad bf-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="bf-form-grid bf-form-grid-2">
+          <label class="block">
+            <span class="bf-label">Name</span>
+            <input class="bf-input" name="name" placeholder="My workspace model" required>
+          </label>
+          <label class="block">
+            <span class="bf-label">Protocol</span>
+            <select class="bf-select" name="provider_id" required>
+              {% for provider in catalog %}<option value="{{ provider.id }}">{{ provider.name }}</option>{% endfor %}
+            </select>
+          </label>
+        </div>
         <label class="block">
-          <span class="mb-1.5 block text-[13px] font-medium">Name</span>
-          <input class="input w-full" name="name" placeholder="My workspace model" required>
+          <span class="bf-label">Base URL</span>
+          <input class="bf-input bf-input-mono" name="base_url" placeholder="https://api.example.com/v1">
         </label>
+        <div class="bf-form-grid bf-form-grid-2">
+          <label class="block">
+            <span class="bf-label">API key</span>
+            <input class="bf-input" type="password" name="api_key" autocomplete="new-password" placeholder="sk-…">
+          </label>
+          <label class="block">
+            <span class="bf-label">Default model</span>
+            <input class="bf-input bf-input-mono" name="default_model" placeholder="gpt-4o-mini">
+          </label>
+        </div>
         <label class="block">
-          <span class="mb-1.5 block text-[13px] font-medium">Protocol</span>
-          <select class="select w-full" name="provider_id" required>
-            {% for provider in catalog %}<option value="{{ provider.id }}">{{ provider.name }}</option>{% endfor %}
+          <span class="bf-label">Billing</span>
+          <select class="bf-select" name="billing_mode">
+            <option value="own_api">My own API — free</option>
+            <option value="managed">Book Fork-managed — $7 per book</option>
           </select>
         </label>
+        <div class="bf-form-actions">
+          <button class="btn-bf btn-bf-primary" type="submit">Save provider</button>
+          <a class="btn-bf btn-bf-ghost" href="/app/providers">Cancel</a>
+        </div>
       </div>
-      <label class="block">
-        <span class="mb-1.5 block text-[13px] font-medium">Base URL</span>
-        <input class="input w-full font-mono text-[13px]" name="base_url" placeholder="https://api.example.com/v1">
-      </label>
-      <div class="grid gap-5 sm:grid-cols-2">
-        <label class="block">
-          <span class="mb-1.5 block text-[13px] font-medium">API key</span>
-          <input class="input w-full" type="password" name="api_key" autocomplete="new-password" placeholder="sk-…">
-        </label>
-        <label class="block">
-          <span class="mb-1.5 block text-[13px] font-medium">Default model</span>
-          <input class="input w-full font-mono text-[13px]" name="default_model" placeholder="gpt-4o-mini">
-        </label>
-      </div>
-      <label class="block">
-        <span class="mb-1.5 block text-[13px] font-medium">Billing</span>
-        <select class="select w-full" name="billing_mode">
-          <option value="own_api">My own API — free</option>
-          <option value="managed">Book Fork-managed — $7 per book</option>
-        </select>
-      </label>
-      <div class="flex items-center gap-2 pt-1">
-        <button class="btn btn-primary" type="submit">Save provider</button>
-        <a class="btn btn-ghost" href="/app/providers">Cancel</a>
-      </div>
-    </div>
-  </form>
-</section>
+    </form>
+  </div>
+</div>
 {% endblock %}

@@ -1,35 +1,44 @@
+{% from "components/icons.html" import icon %}
+{% set mode = connection.billing_mode.value if connection.billing_mode.value is defined else connection.billing_mode|string %}
 <tr id="provider-{{ connection.id }}">
   <td class="font-medium">{{ connection.name }}</td>
-  <td class="hidden max-w-[18rem] truncate font-mono text-[12px] text-base-content/55 md:table-cell">{{ connection.base_url or '—' }}</td>
+  <td class="hidden max-w-[18rem] truncate font-mono text-xs text-muted-foreground md:table-cell">{{ connection.base_url or '—' }}</td>
   <td class="hidden sm:table-cell">
-    {% if connection.billing_mode.value == 'own_api' %}
-    <span class="badge badge-sm border-base-300 bg-base-200 text-base-content/60">Your API</span>
+    {% if mode == 'own_api' %}
+    <span class="bf-badge">Your API</span>
     {% else %}
-    <span class="badge badge-sm border-info/25 bg-info/10 text-info">Managed</span>
+    <span class="bf-badge is-info">Managed</span>
     {% endif %}
   </td>
   <td>
     {% if connection.enabled %}
-    <span class="inline-flex items-center gap-1.5 text-[12.5px] text-success"><span class="size-1.5 rounded-full bg-success"></span>Enabled</span>
+    <span class="bf-status-dot is-on">Enabled</span>
     {% else %}
-    <span class="inline-flex items-center gap-1.5 text-[12.5px] text-base-content/40"><span class="size-1.5 rounded-full bg-base-content/30"></span>Disabled</span>
+    <span class="bf-status-dot is-off">Disabled</span>
     {% endif %}
   </td>
   <td>
-    <div class="flex flex-wrap items-center justify-end gap-1">
-      <span id="test-{{ connection.id }}"><button class="btn btn-ghost btn-xs" hx-post="/app/providers/{{ connection.id }}/test" hx-target="#test-{{ connection.id }}" hx-swap="innerHTML">Test</button></span>
-      <details class="dropdown dropdown-end">
-        <summary class="btn btn-ghost btn-xs list-none [&::-webkit-details-marker]:hidden">Key</summary>
-        <form class="dropdown-content z-50 mt-2 flex w-64 flex-wrap items-center gap-1 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg"
-              hx-post="/app/providers/{{ connection.id }}/credential"
-              hx-target="#provider-{{ connection.id }}"
-              hx-swap="outerHTML">
-          <input class="input input-xs w-44 font-mono" type="password" name="api_key" autocomplete="new-password" placeholder="New API key" aria-label="New API key" required>
-          <button class="btn btn-primary btn-xs">Save</button>
+    <div class="actions">
+      <form method="post" action="/app/providers/{{ connection.id }}/test" data-enhance-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn-bf btn-bf-ghost bf-btn-xs" type="submit">Test</button>
+      </form>
+      <details class="bf-details">
+        <summary class="btn-bf btn-bf-ghost bf-btn-xs">Key</summary>
+        <form class="bf-details-panel" method="post" action="/app/providers/{{ connection.id }}/credential" data-enhance-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input class="bf-input bf-input-mono" type="password" name="api_key" autocomplete="new-password" placeholder="New API key" aria-label="New API key" required>
+          <button class="btn-bf btn-bf-primary bf-btn-xs" type="submit">Save</button>
         </form>
       </details>
-      <button class="btn btn-ghost btn-xs" hx-post="/app/providers/{{ connection.id }}/toggle" hx-target="#provider-{{ connection.id }}" hx-swap="outerHTML">{{ 'Disable' if connection.enabled else 'Enable' }}</button>
-      <button class="btn btn-ghost btn-xs text-base-content/40 hover:text-error" hx-post="/app/providers/{{ connection.id }}/delete" hx-confirm="Delete this provider?" hx-target="#provider-{{ connection.id }}" hx-swap="outerHTML">Delete</button>
+      <form method="post" action="/app/providers/{{ connection.id }}/toggle" data-enhance-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn-bf btn-bf-ghost bf-btn-xs" type="submit">{{ 'Disable' if connection.enabled else 'Enable' }}</button>
+      </form>
+      <form method="post" action="/app/providers/{{ connection.id }}/delete" data-enhance-form data-confirm="Delete this provider?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn-bf btn-bf-ghost btn-bf-danger bf-btn-xs" type="submit">Delete</button>
+      </form>
     </div>
   </td>
 </tr>

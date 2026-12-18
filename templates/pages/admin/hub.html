@@ -2,36 +2,41 @@
 {% from "components/icons.html" import icon %}
 {% block title %}Admin · {{ app_name }}{% endblock %}
 {% block content %}
-<section class="space-y-8">
-  <header class="flex flex-wrap items-end justify-between gap-4">
-    <div class="space-y-2">
-      <p class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45">Operator</p>
-      <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.03em]">Administration</h1>
-      <p class="text-[14px] leading-relaxed text-base-content/60">Declarative CRUD for providers, prompts, models and languages.</p>
+<div class="bf-wrap bf-page">
+  <header class="bf-page-head">
+    <div>
+      <p class="bf-eyebrow"><span class="dot" aria-hidden="true"></span>Operator</p>
+      <h1 class="bf-title-sm">Administration</h1>
+      <p class="bf-lead">Declarative CRUD for providers, prompts, models and languages.</p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <a href="/admin/billing" class="btn btn-sm gap-1.5">{{ icon('credit-card', 'size-4') }} Billing</a>
-      <a href="/admin/metrics" class="btn btn-sm gap-1.5">{{ icon('activity', 'size-4') }} Metrics</a>
+      <a href="/admin/billing" class="btn-bf btn-bf-outline bf-btn-sm">
+        {{ icon('credit-card', 'size-4') }} Billing
+      </a>
+      <a href="/admin/metrics" class="btn-bf btn-bf-outline bf-btn-sm">
+        {{ icon('activity', 'size-4') }} Metrics
+      </a>
     </div>
   </header>
 
   {% for group in catalog %}
-  <div class="space-y-3">
-    <h2 class="font-mono text-[10px] uppercase tracking-[0.16em] text-base-content/45">{{ group.title }}</h2>
-    <div class="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <section class="bf-admin-group">
+    <h2 class="bf-admin-group-title">{{ group.title }}</h2>
+    <div class="bf-cards bf-cards-3 bf-stagger">
       {% for resource in group.resources %}
-      <a href="/admin/{{ resource.slug }}" class="card card-border group min-w-0 bg-base-100 transition-colors hover:border-base-content/25">
-        <div class="card-body gap-1.5 p-4">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[14.5px] font-semibold tracking-[-0.01em]">{{ resource.title }}</span>
-            <span class="text-base-content/30 transition-transform duration-200 group-hover:translate-x-0.5">{{ icon('arrow-right', 'size-4') }}</span>
-          </div>
-          {% if resource.description %}<span class="text-[13px] leading-relaxed text-base-content/55">{{ resource.description }}</span>{% endif %}
+      <a href="/admin/{{ resource.slug }}" class="bf-link-card">
+        <div class="bf-link-card-top">
+          <span class="bf-icon-box">{{ icon('database', 'size-5') }}</span>
+          <span class="bf-arrow">{{ icon('arrow-right', 'size-4') }}</span>
+        </div>
+        <div>
+          <h2>{{ resource.title }}</h2>
+          {% if resource.description %}<p>{{ resource.description }}</p>{% endif %}
         </div>
       </a>
       {% endfor %}
     </div>
-  </div>
+  </section>
   {% endfor %}
-</section>
+</div>
 {% endblock %}
