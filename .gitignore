@@ -23,9 +23,15 @@ build/
 node_modules/
 npm-debug.log*
 
-# --- generated frontend assets ---
-static/css/app.css
-static/js/vendor/
+# --- generated frontend assets (vite build + scripts/copy-build.mjs) ---
+static/app.css
+static/app.css.br
+static/app.js
+static/app.js.br
+static/chunks/
+
+# --- local scratch files ---
+.tmp-*
 
 # --- editors / os ---
 .idea/

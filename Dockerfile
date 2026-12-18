@@ -1,12 +1,13 @@
 # syntax=docker/dockerfile:1
 
-# --- Stage 1: build frontend assets (Tailwind + daisyUI + vendored JS) --------
+# --- Stage 1: build frontend assets (Svelte islands + Tailwind CSS 4) --------
 FROM node:24-bookworm-slim AS assets
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
-COPY scripts/vendor-assets.mjs ./scripts/
-COPY static/css/input.css ./static/css/input.css
+COPY vite.config.ts svelte.config.js tsconfig.json tsconfig.app.json tsconfig.node.json components.json ./
+COPY scripts/copy-build.mjs ./scripts/
+COPY src ./src
 COPY templates ./templates
 COPY app ./app
 RUN npm run build
@@ -31,8 +32,9 @@ COPY templates ./templates
 COPY static ./static
 COPY seeds ./seeds
 COPY pb_migrations ./pb_migrations
-COPY --from=assets /app/static/css/app.css ./static/css/app.css
-COPY --from=assets /app/static/js/vendor ./static/js/vendor
+COPY --from=assets /app/static/app.css ./static/app.css
+COPY --from=assets /app/static/app.js ./static/app.js
+COPY --from=assets /app/static/chunks ./static/chunks
 
 RUN uv sync --frozen --no-dev
 

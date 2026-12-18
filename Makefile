@@ -1,4 +1,4 @@
-.PHONY: install install-js build css css-watch seed web worker test lint format typecheck check \
+.PHONY: install install-js build seed web worker test lint format typecheck check \
 	install-web-service install-worker-service
 
 # The project interpreter lives in .venv — bare `python` is not on PATH on a
@@ -16,12 +16,6 @@ install-js:
 
 build:
 	npm run build
-
-css:
-	npm run build:css
-
-css-watch:
-	npm run dev:css
 
 seed:
 	$(PY) scripts/seed.py
