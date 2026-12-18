@@ -17,11 +17,13 @@ def test_security_headers_present_on_health(client: TestClient) -> None:
     assert "Permissions-Policy" in response.headers
 
 
-def test_csp_remains_htmx_alpine_compatible() -> None:
-    # Alpine's standard build evaluates expressions with new Function and both
-    # Alpine and daisyUI set inline styles; the default policy must allow them.
-    assert "'unsafe-eval'" in DEFAULT_CSP
-    assert "'unsafe-inline'" in DEFAULT_CSP
+def test_csp_locks_down_scripts() -> None:
+    # Bundled modules only: no eval, inline styles allowed for style attributes,
+    # and the page cannot be framed.
+    assert "default-src 'self'" in DEFAULT_CSP
+    assert "script-src 'self'" in DEFAULT_CSP
+    assert "'unsafe-eval'" not in DEFAULT_CSP
+    assert "style-src 'self' 'unsafe-inline'" in DEFAULT_CSP
     assert "frame-ancestors 'none'" in DEFAULT_CSP
 
 

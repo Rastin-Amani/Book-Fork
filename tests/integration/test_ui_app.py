@@ -63,16 +63,16 @@ def test_new_translation_form_lists_languages(client: TestClient, app: Any, fake
     assert "Persian" in response.text
 
 
-def test_htmx_partial_rendering_for_app_content(client: TestClient, app: Any, fake_pb: Any) -> None:
+def test_app_content_renders_full_page_without_htmx(
+    client: TestClient, app: Any, fake_pb: Any
+) -> None:
     _seed_languages(fake_pb)
     _login(client, app, fake_pb)
 
-    full = client.get("/app")
-    assert "<!doctype html>" in full.text.lower()
-
-    partial = client.get("/app", headers={"HX-Request": "true"})
-    assert "<!doctype html>" not in partial.text.lower()
-    assert '<main id="app-content"' in partial.text
+    response = client.get("/app")
+    assert "<!doctype html>" in response.text.lower()
+    assert "hx-" not in response.text
+    assert "x-data" not in response.text
 
 
 def _seed_connection(fake_pb: Any, workspace_id: str, name: str = "Mine") -> dict[str, Any]:
@@ -106,10 +106,12 @@ def test_provider_credential_rotation_is_scoped_and_validated(
     response = client.post(
         f"/app/providers/{connection['id']}/credential",
         data={"api_key": "sk-new-secret"},
-        headers={"X-CSRF-Token": csrf},
+        headers={"X-CSRF-Token": csrf, "Accept": "application/json"},
     )
     assert response.status_code == 200
-    assert 'id="provider-' + connection["id"] + '"' in response.text
+    body = response.json()
+    assert body["ok"] is True
+    assert body["connection"]["id"] == connection["id"]
     stored = list(fake_pb.collections["provider_credentials"].values())
     assert len(stored) == 1
     assert stored[0]["connection"] == connection["id"]
@@ -119,16 +121,17 @@ def test_provider_credential_rotation_is_scoped_and_validated(
     empty = client.post(
         f"/app/providers/{connection['id']}/credential",
         data={"api_key": "   "},
-        headers={"X-CSRF-Token": csrf},
+        headers={"X-CSRF-Token": csrf, "Accept": "application/json"},
     )
     assert empty.status_code == 422
+    assert empty.json()["ok"] is False
 
     other_workspace = fake_pb.seed("workspaces", {"name": "Other", "slug": "other", "owner": "u2"})
     foreign = _seed_connection(fake_pb, other_workspace["id"], name="Foreign")
     denied = client.post(
         f"/app/providers/{foreign['id']}/credential",
         data={"api_key": "sk-foreign"},
-        headers={"X-CSRF-Token": csrf},
+        headers={"X-CSRF-Token": csrf, "Accept": "application/json"},
     )
     assert denied.status_code == 404
     assert all(

@@ -72,8 +72,10 @@ def test_admin_crud_lifecycle(tmp_path: Any, fake_pb: Any) -> None:
             "/admin/languages",
             data={"language_code": "xx", "name": "Testish", "direction": "ltr"},
             headers=headers,
+            follow_redirects=False,
         )
-        assert created.headers["HX-Redirect"] == "/admin/languages"
+        assert created.status_code == 303
+        assert created.headers["location"] == "/admin/languages"
         stored = list(fake_pb.collections["languages"].values())
         assert any(record["language_code"] == "xx" for record in stored)
         record_id = next(r["id"] for r in stored if r["language_code"] == "xx")
@@ -88,12 +90,17 @@ def test_admin_crud_lifecycle(tmp_path: Any, fake_pb: Any) -> None:
             f"/admin/languages/{record_id}",
             data={"language_code": "xx", "name": "Testish 2", "direction": "rtl"},
             headers=headers,
+            follow_redirects=False,
         )
-        assert updated.status_code == 200
+        assert updated.status_code == 303
+        assert updated.headers["location"] == "/admin/languages"
         assert fake_pb.collections["languages"][record_id]["name"] == "Testish 2"
 
-        deleted = client.post(f"/admin/languages/{record_id}/delete", headers=headers)
-        assert deleted.status_code == 200
+        deleted = client.post(
+            f"/admin/languages/{record_id}/delete", headers=headers, follow_redirects=False
+        )
+        assert deleted.status_code == 303
+        assert deleted.headers["location"] == "/admin/languages"
         assert record_id not in fake_pb.collections["languages"]
 
 
@@ -138,8 +145,10 @@ def test_admin_billing_lists_and_reconciles_open_invoices(tmp_path: Any, fake_pb
         response = client.post(
             f"/admin/billing/{invoice['id']}/reconcile",
             headers=headers,
+            follow_redirects=False,
         )
-        assert response.headers["HX-Redirect"] == "/admin/billing"
+        assert response.status_code == 303
+        assert response.headers["location"] == "/admin/billing"
 
 
 def test_prompt_version_activation(tmp_path: Any, fake_pb: Any) -> None:
@@ -160,7 +169,12 @@ def test_prompt_version_activation(tmp_path: Any, fake_pb: Any) -> None:
         _login(client, app, fake_pb)
         headers = _csrf(client)
 
-        response = client.post(f"/admin/prompt-versions/{v2['id']}/activate", headers=headers)
-        assert response.headers["HX-Redirect"] == "/admin/prompt-versions"
+        response = client.post(
+            f"/admin/prompt-versions/{v2['id']}/activate",
+            headers=headers,
+            follow_redirects=False,
+        )
+        assert response.status_code == 303
+        assert response.headers["location"] == "/admin/prompt-versions"
         assert fake_pb.collections["prompt_versions"][v1["id"]]["status"] == "archived"
         assert fake_pb.collections["prompt_versions"][v2["id"]]["status"] == "active"

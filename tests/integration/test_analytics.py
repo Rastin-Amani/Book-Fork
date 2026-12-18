@@ -58,5 +58,5 @@ def test_analytics_headers_are_absent_when_disabled() -> None:
 
     enabled = _request(WEBSITE_ID)
     headers = analytics_headers(enabled, "translation_created", {"billing": "own_api"})
-    assert "translation_created" in headers["HX-Trigger"]
-    assert "own_api" in headers["HX-Trigger"]
+    assert '"name": "translation_created"' in headers["X-Analytics-Event"]
+    assert '"billing": "own_api"' in headers["X-Analytics-Event"]

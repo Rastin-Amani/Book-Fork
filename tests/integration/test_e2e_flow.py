@@ -117,9 +117,10 @@ def test_full_upload_to_queued_job(
         },
         files={"upload": ("book.epub", epub_bytes, "application/epub+zip")},
         headers={"X-CSRF-Token": csrf},
+        follow_redirects=False,
     )
-    assert response.status_code == 200
-    assert response.headers["HX-Redirect"].startswith("/app/translations/")
+    assert response.status_code == 303
+    assert response.headers["location"].startswith("/app/translations/")
 
     jobs = list(fake_pb.collections.get("translation_jobs", {}).values())
     assert len(jobs) == 1
@@ -156,8 +157,9 @@ def test_estimate_renders_for_existing_document(
         },
         files={"upload": ("book.epub", epub_bytes, "application/epub+zip")},
         headers={"X-CSRF-Token": csrf},
+        follow_redirects=False,
     )
-    assert upload.status_code == 200
+    assert upload.status_code == 303
     document_id = next(iter(fake_pb.collections["documents"]))
 
     estimate = client.post(
@@ -171,7 +173,10 @@ def test_estimate_renders_for_existing_document(
         headers={"X-CSRF-Token": csrf},
     )
     assert estimate.status_code == 200
-    assert "Estimated" in estimate.text
+    body = estimate.json()
+    assert body["ok"] is True
+    assert body["estimate"]["words"] > 0
+    assert body["estimate"]["pages"] > 0
 
 
 def test_upload_rejects_unsupported_type(client: TestClient, app: FastAPI, fake_pb: Any) -> None:

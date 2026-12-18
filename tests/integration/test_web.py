@@ -117,8 +117,8 @@ def test_web_shell_versions_static_assets(client: TestClient) -> None:
     from app.version import __version__
 
     response = client.get("/login")
-    assert f"/static/css/app.css?v={__version__}" in response.text
-    assert f"/static/js/app.js?v={__version__}" in response.text
+    assert f"/static/app.css?v={__version__}" in response.text
+    assert f"/static/app.js?v={__version__}" in response.text
 
 
 def test_api_me_requires_auth(client: TestClient) -> None:
@@ -323,17 +323,6 @@ def test_authenticated_dashboard_redirects_to_app(client: TestClient, app: Any) 
     assert root.headers["location"] == "/app"
 
 
-def test_partial_rendering_for_htmx(client: TestClient) -> None:
-    full = client.get("/login")
-    assert full.status_code == 200
-    assert "<!doctype html>" in full.text.lower()
-
-    partial = client.get("/login", headers={"HX-Request": "true"})
-    assert partial.status_code == 200
-    assert "<!doctype html>" not in partial.text.lower()
-    assert '<main id="app-content"' in partial.text
-
-
 def test_protected_app_routes_require_auth(client: TestClient) -> None:
     assert client.get("/app").status_code == 401
     assert client.get("/app/translations").status_code == 401
@@ -347,8 +336,10 @@ def test_logout_clears_session(client: TestClient, app: Any) -> None:
     _sign_in(client)
     csrf = client.cookies.get("book_fork_csrf")
 
-    response = client.post("/auth/logout", headers={"X-CSRF-Token": csrf or ""})
-    assert response.status_code == 200
-    assert response.headers["HX-Redirect"] == "/login"
+    response = client.post(
+        "/auth/logout", headers={"X-CSRF-Token": csrf or ""}, follow_redirects=False
+    )
+    assert response.status_code == 303
+    assert response.headers["location"] == "/login"
     assert not client.cookies.get("book_fork_session")
     assert provider.logged_out == ["pb-token"]

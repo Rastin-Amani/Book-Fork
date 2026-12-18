@@ -62,6 +62,7 @@ def _upload(client: TestClient, csrf: str, connection_id: str, tmp_path: Path) -
         },
         files={"upload": ("book.epub", epub_bytes, "application/epub+zip")},
         headers={"X-CSRF-Token": csrf},
+        follow_redirects=False,
     )
 
 
@@ -74,8 +75,8 @@ def test_managed_job_waits_for_payment(settings: Settings, fake_pb: Any, tmp_pat
 
         response = _upload(client, csrf, connection_id, tmp_path)
 
-        assert response.status_code == 200
-        assert response.headers["HX-Redirect"].startswith("/app/settings/billing/invoices/")
+        assert response.status_code == 303
+        assert response.headers["location"].startswith("/app/settings/billing/invoices/")
         job = next(iter(fake_pb.collections["translation_jobs"].values()))
         assert job["status"] == "awaiting_payment"
         invoice = next(iter(fake_pb.collections["billing_invoices"].values()))
@@ -83,7 +84,7 @@ def test_managed_job_waits_for_payment(settings: Settings, fake_pb: Any, tmp_pat
         assert invoice["amount"] == 7.0
         assert invoice["correlation_token"]
 
-        page = client.get(response.headers["HX-Redirect"])
+        page = client.get(response.headers["location"])
         assert page.status_code == 200
         assert "Continue to payment" in page.text
         assert "Payment required" in client.get(f"/app/translations/{job['id']}").text
@@ -104,7 +105,8 @@ def test_free_allowance_queues_the_job_immediately(
 
         response = _upload(client, csrf, connection_id, tmp_path)
 
-        assert response.headers["HX-Redirect"].startswith("/app/translations/")
+        assert response.status_code == 303
+        assert response.headers["location"].startswith("/app/translations/")
         job = next(iter(fake_pb.collections["translation_jobs"].values()))
         assert job["status"] == "queued"
         invoice = next(iter(fake_pb.collections["billing_invoices"].values()))
@@ -125,7 +127,8 @@ def test_invoice_page_hides_another_workspaces_invoice(
     with TestClient(app) as client:
         csrf = _login(client, app, fake_pb)
         response = _upload(client, csrf, connection_id, tmp_path)
-        assert response.headers["HX-Redirect"].startswith("/app/settings/billing/invoices/")
+        assert response.status_code == 303
+        assert response.headers["location"].startswith("/app/settings/billing/invoices/")
 
         foreign = fake_pb.seed(
             "billing_invoices",
@@ -236,7 +239,8 @@ def test_webhook_returns_503_when_the_provider_api_is_down(
     with TestClient(app) as client:
         csrf = _login(client, app, fake_pb)
         response = _upload(client, csrf, connection_id, tmp_path)
-        assert response.headers["HX-Redirect"].startswith("/app/settings/billing/invoices/")
+        assert response.status_code == 303
+        assert response.headers["location"].startswith("/app/settings/billing/invoices/")
         invoice = next(iter(fake_pb.collections["billing_invoices"].values()))
 
         async def unavailable(reference: str) -> None:

@@ -402,13 +402,14 @@ def test_select_output_prefers_requested_then_primary() -> None:
     assert _select_output(legacy, None)["key"] == "x.html"  # type: ignore[index]
 
 
-def test_download_links_opt_out_of_htmx_boost() -> None:
-    # The app boosts <body>; a download <a> must not be swapped into the page.
+def test_download_links_are_plain_anchors() -> None:
+    # Downloads are ordinary browser downloads, never client-side partial swaps.
     templates = Path(__file__).resolve().parents[2] / "templates"
     anchor = re.compile(r'<a\b[^>]*href="[^"]*/download[^"]*"[^>]*>')
     checked = 0
     for path in templates.rglob("*.html"):
         for match in anchor.findall(path.read_text(encoding="utf-8")):
             checked += 1
-            assert 'hx-boost="false"' in match, f"{path}: {match}"
+            assert "hx-" not in match, f"{path}: {match}"
+            assert "download" in match, f"{path}: {match}"
     assert checked >= 2
