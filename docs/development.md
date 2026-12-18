@@ -14,7 +14,7 @@ uv sync
 npm install
 cp .env.example .env
 uv run python scripts/generate_secrets.py   # paste into .env
-npm run build           # vendor JS + compile Tailwind/daisyUI
+npm run build           # build Svelte islands + Tailwind CSS into static/
 ```
 
 ## Run
@@ -25,9 +25,6 @@ uv run fastapi dev app/main.py
 
 # Worker (separate terminal)
 uv run python -m worker.main
-
-# Tailwind watch (separate terminal)
-npm run dev:css
 ```
 
 Visit http://localhost:8000. Health: `/health`, readiness: `/health/ready`.
@@ -38,8 +35,8 @@ Visit http://localhost:8000. Health: `/health`, readiness: `/health/ready`.
 | --- | --- |
 | `uv sync` | Install Python deps from `uv.lock`. |
 | `npm install` | Install JS deps from `package-lock.json`. |
-| `npm run build` | Vendor HTMX/Alpine + build `static/css/app.css`. |
-| `npm run dev:css` | Tailwind CSS watch mode. |
+| `npm run build` | Build Svelte islands, CSS and chunks into `static/` with Vite. |
+| `npm run check` | Type-check the Svelte/TypeScript islands (`svelte-check` + `tsc`). |
 | `uv run fastapi dev app/main.py` | Development server. |
 | `uv run python -m worker.main` | Worker process. |
 | `uv run python scripts/seed.py` | Apply seeds (idempotent). |
@@ -69,8 +66,8 @@ mocked with `httpx.MockTransport` and the application context is built from test
 settings. Layout:
 
 - `tests/unit/` — config, crypto, CSRF, SSRF, rate limiting, storage, PB client.
-- `tests/integration/` — health, pages, auth flow, CSRF enforcement, HTMX
-  partial rendering.
+- `tests/integration/` — health, pages, auth flow, CSRF enforcement, full-page
+  rendering and the fetch/JSON contract.
 
 ## PocketBase
 
@@ -125,9 +122,15 @@ uv run python scripts/push_schema.py \
 
 ## Frontend assets
 
-HTMX, Alpine, Tailwind and daisyUI are compiled/vendored into `static/`
-(`app.css` and `js/vendor/` are git-ignored generated output). Run `npm run build`
-after a fresh clone or whenever `input.css` changes.
+The UI is server-rendered Jinja templates plus Svelte islands (`src/`), bundled
+with Vite and Tailwind CSS 4. `npm run build` runs `vite build` and
+`scripts/copy-build.mjs`, which publishes `static/app.css`, `static/app.js`,
+lazy island chunks in `static/chunks/`, and brotli sidecars. Those files are
+git-ignored; the self-hosted font files under `static/assets/fonts/` are source
+and committed. Run `npm run build` after a fresh clone or whenever `src/` or
+`templates/` changes, and `npm run check` to type-check the islands.
 
-The visual system is the token-only “Warm Paper Workspace” daisyUI theme; tokens
-live in `static/css/input.css` and the rules in [`../DESIGN.md`](../DESIGN.md).
+The visual system is the warm paper workspace: cream canvas, charcoal ink,
+stone hairline borders, pastel stat cards, orange accents, and self-hosted
+Instrument Serif + Geist. Tokens live in `src/app.css`, product chrome in
+`src/app-ui.css`, and the rules in [`../DESIGN.md`](../DESIGN.md).

@@ -68,7 +68,7 @@ storage are owned by the context and closed in the FastAPI lifespan.
 | Services | `app/services/` | Health/readiness aggregation, data seeding. |
 | Documents | `app/documents/` | Canonical model, EPUB/PDF adapters, segmentation, OCR, placeholders, safety. |
 | Web | `app/web/` | Jinja templating, request-context middleware. |
-| Product UI | `app/api/routes/`, `templates/` | Authenticated app, admin pages, HTMX fragments. |
+| Product UI | `app/api/routes/`, `templates/`, `src/` | Authenticated app, admin pages, Svelte islands. |
 | Worker | `worker/` | Durable runner, job executor, heartbeats, CLI. |
 
 Phase 2 added: `app/workspaces/` (ownership/authz), `app/translation/policy.py`
@@ -90,8 +90,10 @@ are no top-level `app/validation/` or `app/normalization/` packages.
    cookie when PocketBase issues a new token).
 2. A route collects input, enforces CSRF/rate limits via dependencies, delegates
    to the auth service, and sets/clears the session cookie.
-3. Templates render either the full application shell or only the
-   `#app-content` region, depending on the `HX-Request` header.
+3. Templates render complete server-rendered documents. Svelte islands hydrate
+   interactive regions after paint and use the fetch/JSON contract
+   (`Accept: application/json`) for mutations and polling; ordinary form posts
+   fall back to `303` redirects.
 4. Expected domain errors are mapped to truthful HTTP status codes by exception
    handlers; unexpected errors are logged and returned as 500.
 
@@ -108,7 +110,8 @@ are no top-level `app/validation/` or `app/normalization/` packages.
   with Fernet (`ENCRYPTION_KEY`) and stored in an **HttpOnly**, signed-by-
   construction session cookie.
 - CSRF uses a signed double-submit token in an HttpOnly cookie, echoed via the
-  `X-CSRF-Token` header (HTMX injects it globally) or a `csrf_token` form field.
+  `X-CSRF-Token` header (the bundled fetch client injects it globally) or a
+  `csrf_token` form field.
 - Authorization is enforced server-side; PocketBase collection rules provide
   defense in depth.
 
@@ -121,13 +124,15 @@ path or bucket.
 
 ## 7. Frontend construction
 
-Server-rendered Jinja2 with HTMX (navigation/mutations) and Alpine.js (local UI
-state) over Tailwind CSS + daisyUI. A persistent shell (`#app-content`) is the
-swap target for internal navigation. The visual system is the shared "Warm Paper
-Workspace" theme (cream canvas, single amber action colour, flat 6px geometry,
-hairline borders, self-hosted DM Sans) implemented as a custom daisyUI 5 theme
-with no bespoke component classes; tokens and rules live in
-`static/css/input.css` and [`../DESIGN.md`](../DESIGN.md).
+Server-rendered Jinja2 pages with Svelte 5 islands bundled by Vite over Tailwind
+CSS 4 and local shadcn-svelte/bits-ui primitives. Pages are complete documents;
+internal links navigate normally, while interactive regions (`data-island`)
+hydrate after first paint and talk to JSON endpoints. Forms without JavaScript
+still submit with ordinary `303` redirects. The visual system is the warm paper
+workspace (cream canvas, charcoal ink, flat 4px geometry, hairline stone
+borders, pastel stat cards, orange accents, self-hosted Instrument Serif +
+Geist); tokens live in `src/app.css`, product chrome in `src/app-ui.css`, and the
+rules in [`../DESIGN.md`](../DESIGN.md).
 
 ## 8. Package & version decisions
 
@@ -162,17 +167,16 @@ in `uv.lock` and `package-lock.json`.
 | lxml | ≥6.1.3 | 6.1.3 | EPUB XHTML/OPF handling. |
 | pysbd | ≥0.3.4 | 0.3.4 | Multilingual sentence segmentation. |
 | WeasyPrint | ≥70.0 | optional | Alternative PDF rendering (the `pdf` extra). |
-| Tailwind CSS | 4.x | 4.3.3 | CSS-first v4. |
-| daisyUI | 5.x | 5.7.47 | Tailwind plugin. |
-| Alpine.js | 3.x | 3.17.4 | |
-| **HTMX** | **stable** | **2.0.11** | See below. |
+| Tailwind CSS | 4.x | 4.3.5 | CSS-first v4 via `@tailwindcss/vite`. |
+| Vite | 8.x | 8.4.4 | Frontend bundler. |
+| Svelte | 5.x | 5.61.1 | Islands and local shadcn-svelte primitives. |
 
-### HTMX: 2.x, not 4.x
+### Svelte islands, not an SPA
 
-The brief lists "HTMX 4.x". At implementation time HTMX **4.0.0 is published only
-as a prerelease** (`next` dist-tag); the latest stable release is `2.0.11`. The
-package policy forbids prereleases for production, so Book Fork uses HTMX 2.0.11 and
-will move to 4.x once it reaches a stable release.
+The UI keeps server-rendered Jinja pages and hydrates only interactive regions
+(`data-island`) as lazy Svelte chunks. This replaces the earlier HTMX + Alpine +
+daisyUI setup (see ADR 0009) without changing routing or moving authorization
+into the client.
 
 ### Deferred dependencies
 
@@ -184,9 +188,9 @@ paddleocr, cloud) are behind the `OcrProvider` interface.
 
 ### Known advisories
 
-`npm audit` reports advisories in the **dev-only** `@tailwindcss/cli → @parcel/watcher
-→ micromatch → braces` chain. The offered "fix" downgrades Tailwind and does not
-affect the shipped runtime; it is accepted for now and tracked.
+The previous dev-only `@tailwindcss/cli → @parcel/watcher → micromatch → braces`
+chain was removed with the move to `@tailwindcss/vite`. No production runtime
+package includes it.
 
 ## 9. Security posture (Phase 1)
 
@@ -211,7 +215,7 @@ encrypted user keys, SSRF-protected custom endpoints, connection testing,
 capability- and cost-aware model routing with quality tiers, generic provider
 costing, and flat per-book orders (`docs/providers-and-billing.md`). **Phase 7**
 delivered the product UI: application shell, dashboard, new-translation workflow
-with estimates, job pages with HTMX progress and actions, review, providers,
+with estimates, job pages with live progress and actions, review, providers,
 glossaries, memory, settings and protected admin pages (`docs/ui.md`). **Phase 8**
 hardened and completed it: a declarative admin area (CRUD for every collection,
 prompt versioning, model/language and pricing management), stable machine-readable
@@ -220,7 +224,7 @@ rate limiting and settings-driven abuse limits, configurable data retention,
 worker liveness, production containers with health checks, and a security audit
 (`docs/security-audit.md`, `docs/deployment.md`).
 
-The frontend is fully functional and styled with the bespoke "Warm Paper
-Workspace" system (see [`../DESIGN.md`](../DESIGN.md) and `docs/ui.md`); the
-design is applied through the daisyUI theme and component classes without
-changing routing or handlers.
+The frontend is fully functional and styled with the warm paper workspace system
+(see [`../DESIGN.md`](../DESIGN.md) and `docs/ui.md`); interactive regions are
+Svelte islands over server-rendered Jinja fallbacks, with routing and
+authorization staying on the server.

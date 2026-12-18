@@ -1,5 +1,5 @@
 [Unit]
-Description=Book Fork — Web process (FastAPI + HTMX)
+Description=Book Fork — Web process (FastAPI)
 After=network-online.target
 Wants=network-online.target
 

@@ -18,7 +18,7 @@ Three processes (plus storage) make up a deployment:
 | Service | Process | Role |
 | --- | --- | --- |
 | PocketBase | `pocketbase serve` | Identity, data, schema, job store. |
-| API / web | `uvicorn app.main:app` | Pages, forms, HTMX fragments, health. |
+| API / web | `uvicorn app.main:app` | Pages, forms, JSON fetch responses, health. |
 | Worker | `python -m worker.main` | Claims and executes translation jobs. |
 | Storage | local filesystem or S3 | Source documents and outputs. |
 

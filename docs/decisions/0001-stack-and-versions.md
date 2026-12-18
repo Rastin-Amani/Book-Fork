@@ -73,4 +73,9 @@ the suggested remediation downgrades Tailwind. Accepted and tracked.
 > langcodes, language-data, Babel and py3langid are now declared in
 > `pyproject.toml` and resolved in `uv.lock` (see the version table in
 > [`../architecture.md`](../architecture.md#8-package--version-decisions)).
-> EbookLib remains intentionally unused. HTMX is still 2.0.11.
+> EbookLib remains intentionally unused.
+>
+> **Update (0.9.0).** The frontend stack was replaced: HTMX, Alpine.js and
+> daisyUI were removed in favour of Svelte 5 islands bundled with Vite 8 over
+> Tailwind CSS 4 and local shadcn-svelte/bits-ui primitives. See
+> [ADR 0009](0009-svelte-islands.md).

@@ -3,9 +3,10 @@
 Strategy: **signed double-submit token**.
 
 * The server issues a signed token and stores it in a non-HttpOnly ``SameSite``
-  cookie so HTMX can read it and echo it back.
+  cookie so the browser client can read it and echo it back.
 * State-changing requests must present the same token via the ``X-CSRF-Token``
-  header (HTMX adds it globally) or a ``csrf_token`` form field.
+  header (the bundled fetch client adds it globally) or a ``csrf_token`` form
+  field.
 * The token signature is verified, so an attacker cannot mint a valid token.
 
 The token is additionally bound to the value stored in the cookie (double

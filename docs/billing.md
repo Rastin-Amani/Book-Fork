@@ -243,8 +243,10 @@ the signed-in billing page and grants nothing by itself.
 ## 8. Reconciliation, refunds, disputes, subscriptions
 
 - Opening an invoice performs a lookup when it is open and has a provider
-  reference or correlation token. The invoice page polls a status partial every
-  5 seconds. **Check status** calls `POST .../reconcile` behind session + CSRF.
+  reference or correlation token. The invoice page's `invoice-status` island
+  polls the status endpoint for JSON every 5 seconds while the invoice is open
+  (plain requests still render the server-rendered fallback). **Check status**
+  calls `POST .../reconcile` behind session + CSRF.
 - Operators list open invoices at `/admin/billing` and can reconcile there.
 - **Refund / chargeback:** the original amount, `paid_at` and `fulfilled_at`
   stay intact; `refunded_at` and a snapshot are added, status becomes

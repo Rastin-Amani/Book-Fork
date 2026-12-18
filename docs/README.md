@@ -42,7 +42,7 @@ question it answers.
   credential security, SSRF, capability routing, book orders.
 - [Product UI & UX](ui.md) — routes, shell, new-translation workflow, job page,
   RTL, accessibility.
-- [Design system](../DESIGN.md) — the “Warm Paper Workspace” visual system.
+- [Design system](../DESIGN.md) — the warm paper workspace visual system.
 
 ### I want to develop or contribute
 
@@ -91,7 +91,7 @@ Keep these terms consistent when writing about Book Fork:
 
 ## Documentation status
 
-All documents describe the implementation at the **Phase 8 complete** state. Where
+All documents describe the implementation at the **0.9.0** state. Where
 behaviour is uncertain or a conflict exists, the document says so explicitly
 rather than stating an assumption as fact. Notable open items are listed in the
 [User Guide “Current limitations”](user-guide.md#13-current-limitations-verified)

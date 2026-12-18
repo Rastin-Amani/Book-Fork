@@ -1,12 +1,13 @@
 # Book Fork — Design System
 
-> "Warm Paper Workspace": a cream canvas, one amber action colour, flat 6px
-> geometry, hairline borders instead of shadows, and a friendly geometric sans.
+> "Warm paper workspace": a warm cream canvas, charcoal ink, flat stone borders,
+> small pastel surfaces, one orange accent, and an editorial serif/sans pairing
+> (Instrument Serif + Geist).
 
-This is the implemented visual system. It is shared with the marketing site
-(`Book-Fork-Marketing`) and mapped onto daisyUI 5 so every component inherits
-it. The single source of truth for tokens is [`static/css/input.css`](static/css/input.css);
-this document explains the decisions and the rules that keep it coherent.
+This is the implemented visual system. The single source of truth for tokens is
+[`src/app.css`](src/app.css); the authenticated product and auth chrome add their
+component classes in [`src/app-ui.css`](src/app-ui.css). This document explains
+the decisions and the rules that keep it coherent.
 
 **Mode:** Operate for the product (`/app`, `/admin`), Persuade for the landing
 page, Read for auth. The system is light-only.
@@ -17,112 +18,137 @@ page, Read for auth. The system is light-only.
 
 | Level | Token | Value | Role |
 | --- | --- | --- | --- |
-| 1 | `base-100` | `#fbfaf6` | Page canvas — never pure white at the base |
-| 2 | `base-200` | `#f4f2eb` | Raised fills, icon tiles, quiet panels |
-| 3 | `base-300` | `#e5e3db` | Hairlines, dividers, progress tracks |
-| 4 | `neutral` | `#121212` | The one ink chamber per screen (dashboard hero, marketing CTA) |
+| Canvas | `--background` | `#fbf9f3` | Page and auth canvas — never pure white at the base |
+| Card | `--card` | `#ffffff` | Content cards and panels |
+| Muted | `--secondary` / `--muted` | `#efede7` | Quiet fills, pills, input surfaces |
+| Border | `--border` | `#e0dbcf` | Hairlines, dividers, table rules |
+| Input | `--input` | `#c9c3b6` | Form field outlines |
+| Ink | `--ink` | `#222426` | Dark hero chamber and high-contrast surfaces |
 
 ## Colour
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `base-content` | `#121212` | Primary text, ink filled buttons |
-| `base-content/60` | — | Secondary text |
-| `base-content/45` | — | Eyebrows, metadata, timestamps |
-| `primary` | `#e8aa42` | **The** primary action and progress |
-| `secondary` / `neutral` | `#121212` | Dark filled nav action and the ink chamber |
-| `accent` / `info` | `#214c7e` | Links, focus, informational status |
-| `success` | `#2f7d4f` | Completed, enabled, validated |
-| `warning` | `#d9660a` | Estimates, caution |
-| `error` | `#b23b30` | Failed, destructive, validation |
+| `--foreground` | `#222426` | Primary text and ink-filled buttons |
+| `--muted-foreground` | `#5f6368` | Secondary text, metadata, eyebrows |
+| `--primary` | `#222426` | Primary buttons and high-contrast actions |
+| `--orange` | `#e96d3e` | Small accent: eyebrow dots, live markers, selected details |
+| `--success` | `#2e6a4d` | Completed, enabled, validated |
+| `--warning` | `#8a5600` | Caution, review, awaiting payment |
+| `--destructive` | `#a82d24` | Failed, destructive, validation errors |
+| `--info` | `#2f5c9e` | Informational status and links |
+| `--pastel-yellow` | `#fff5c4` | Stat cards and small highlights |
+| `--pastel-blue` | `#cedef7` | Stat cards and small highlights |
+| `--pastel-lavender` | `#ded4f9` | Stat cards and small highlights |
 
-Use **only semantic tokens** — `bg-base-100`, `border-base-300`,
-`text-base-content/60`, `bg-primary/10`. Named palette tokens are retired so
-the theme stays coherent.
+Use **semantic tokens and their Tailwind utilities** (`bg-background`,
+`border-border`, `text-muted-foreground`, `bg-primary/10`). Reserve orange and
+the pastels for accents and highlights, not body text or large decorative areas.
 
 ## Typography
 
-- **DM Sans** (self-hosted variable, the "matter" substitute) via `--font-sans`.
+- **Geist** (variable, self-hosted) via `--font-sans` for all UI and body copy.
   Weights 400 body, 500 UI/links, 600–700 headings. Never below 400.
-- **Mono** (`--font-mono`) for eyebrows, IDs, counts, configuration and code.
-- Display and page titles use tight tracking (`-0.03em`) and short leading;
-  body copy stays near `0`; eyebrows use positive tracking (`0.14–0.16em`).
+- **Instrument Serif** via `--font-serif` for display, page titles and editorial
+  headings. Normal weight with tight tracking.
+- **Geist Mono** via `--font-mono` for eyebrows, IDs, counts, code and technical
+  labels.
+- **Fallbacks:** `Noto Sans Armenian` / `Noto Serif Armenian` for Armenian and
+  `Source Serif 4` for Cyrillic display. Cyrillic sans (`Geist Cyrillic`) is
+  applied only on `html:lang(ru)` so other locales do not download it.
+- All faces are declared in [`src/fonts.css`](src/fonts.css) and served from
+  `/static/assets/fonts/` (committed files; CSP is `font-src 'self'`).
 
-| Role | Class / size |
+| Role | Class / style |
 | --- | --- |
-| Display | hero and marketing only |
-| Page title | `text-[28px] font-semibold tracking-[-0.03em]` |
-| Section title | `text-[15px] font-semibold tracking-[-0.01em]` |
-| Eyebrow | `font-mono text-[10.5px] uppercase tracking-[0.16em] text-base-content/45` |
-| Body | 14–15px, `text-base-content/60` |
+| Display heading | `.bf-title` (serif, clamp 2.35–3.45rem, tracking `-0.022em`) |
+| Page title | `.bf-title-sm` (serif, clamp 1.9–2.6rem) |
+| Lead copy | `.bf-lead` (0.9375rem, muted, 62ch max) |
+| Eyebrow | `.bf-eyebrow` (0.6875rem, uppercase, tracking `0.08em`, orange dot) |
+| Mono / metadata | `.bf-mono` (0.75rem) |
+| Body | 14–16px, `--foreground` or `--muted-foreground` |
 
 ## Shape & elevation
 
-- 6px radius everywhere (`--radius-box`, `--radius-field`, `--radius-selector`);
+- Base radius is 4px (`--radius: 0.25rem`); small controls use `rounded-sm`,
   pills and avatars use `rounded-full`.
-- **No drop shadows on content surfaces** — separate with a 1px `base-300`
-  border or the cream→raised difference. The only elevation is `shadow-lg` on
-  genuinely floating overlays: dropdowns, popovers and toasts.
+- **No drop shadows on content surfaces** — separate with a 1px `--border`
+  hairline or a tonal shift between canvas, card and muted fills. The only
+  elevation is `--shadow-pop` on genuinely floating overlays: dropdowns, menus
+  and toasts.
+- Cards are flat bordered rectangles (`.bf-card`) with `.bf-card-pad` or
+  `.bf-card-head`; stat cards may use a pastel fill with `border-color:
+  transparent`.
 
-## Built from daisyUI primitives
+## Component conventions
 
-No bespoke component classes. Templates compose daisyUI components and Tailwind
-utilities directly:
+Server-rendered templates compose a small set of shared classes from
+`src/app-ui.css`; interactive islands use local shadcn-svelte/bits-ui primitives
+in `src/lib/components/ui/` plus Tailwind utilities.
 
-| Content block | daisyUI component |
+| Content block | Class / primitive |
 | --- | --- |
-| Shell and navigation | `navbar`, `menu`, `dropdown`, `btn btn-ghost` |
-| Page headers | `breadcrumbs`, `btn btn-primary`, `btn btn-outline` |
-| Cards and panels | `card card-border`, `card-body` |
-| Stats | `stats stats-vertical sm:stats-horizontal`, `stat` |
-| Tables | `table` inside `overflow-x-auto` |
-| Status | `badge` with tone utilities from the palette |
-| Progress | `progress progress-primary` |
-| Forms | `input`, `select`, `textarea`, `file-input`, `checkbox` |
-| Notices | `alert alert-error alert-soft`, `alert alert-warning alert-soft` |
-| Empty states | `card`, `card-body items-center text-center` |
-| Settings index | `card card-border` grid with `menu` for quick actions |
-| Auth providers | `btn btn-outline` |
-
-The `status_badge(status)` macro (`components/status.html`) maps state to a
-`badge` tone: green = done, red = failed, blue = active, grey = idle.
+| Shell and navigation | `.site-header`, `.shell`, `.nav-*`, `.mobile-nav-link` |
+| Buttons | `.btn-bf` with `.btn-bf-primary`, `.btn-bf-outline`, `.btn-bf-ghost`, `.btn-bf-sm`/`.btn-bf-lg` |
+| Page headers | `.bf-page`, `.bf-crumbs`, `.bf-page-head`, `.bf-eyebrow`, `.bf-title-sm`, `.bf-lead` |
+| Cards and panels | `.bf-card`, `.bf-card-pad`, `.bf-card-head`, `.bf-card-title` |
+| Stats | `.bf-stats` + `.bf-stat` (first neutral, following pastel) |
+| Tables | `.bf-table` inside `.bf-table-wrap` |
+| Status | `.bf-badge` with `is-success`, `is-error`, `is-warning`, `is-info`; `status_badge(status)` in `templates/components/status.html` |
+| Progress | `.bf-progress` / `.bf-progress > span` (also Svelte progress primitive) |
+| Forms | `.bf-input`, `.bf-select`, `.bf-textarea`, `.bf-file`, `.bf-check`, `.bf-label`, `.bf-form-grid` |
+| Notices | `.bf-alert` with `.bf-alert-title` / `.bf-alert-body` |
+| Empty states | `.bf-empty`, `.bf-icon-box`, `.bf-empty-title`, `.bf-empty-text` |
+| Menus and sheets | Svelte `dropdown-menu` / `sheet` over bits-ui, with native `<details>` fallback |
+| Auth providers | `.btn-bf .btn-bf-outline` inside the auth split panel |
 
 ## Layout & navigation
 
-- App shell (`layouts/base.html`): sticky translucent cream top bar, brand left,
-  primary nav next to it, dark "New translation" plus account menu right.
-  Mobile collapses to a `menu` panel. `max-w-6xl`, `px-5 sm:px-8`.
-- Auth (`layouts/auth.html`): split panel — proposition on raised cream left,
-  carded provider buttons right; stacks on mobile.
-- Dashboard: one ink `bg-neutral` welcome chamber, then a stats strip, then a
-  2/3 + 1/3 content grid. Only the dashboard uses the dark chamber.
-- Detail and workflow pages: breadcrumbs, one page header with a single amber
-  action, then carded content. Forms use a 1-column reading width, or a
-  2-column form + sticky action rail for the translation workflow.
-- Internal navigation is HTMX-boosted and swaps only `#app-content`; layouts emit
-  just `<main id="app-content">` for `HX-Request`.
+- App shell (`templates/layouts/base.html`): sticky translucent header with the
+  brand seal, desktop nav, primary "New translation" action and account menu;
+  skip link; global toast root; `main#main-content`; dark ink footer with
+  workspace/library/account links. `.bf-wrap` constrains content to 1180px with
+  1.25rem/2rem inline padding.
+- Mobile navigation collapses to a sheet island with a native `<details>`
+  fallback; account and mobile menus preload their chunk on hover/focus.
+- Auth (`templates/layouts/auth.html`): split panel — editorial proposition on
+  the left, carded provider buttons on the right; stacks on narrow screens.
+- Dashboard: dark ink welcome hero, then a four-up stat strip (neutral + three
+  pastel cards), then a 2/3 + 1/3 recent/quick-start grid.
+- Detail and workflow pages: breadcrumbs, one page header with a single primary
+  action, then carded content. Forms use a reading width or a 2-column form +
+  estimate/action rail for the translation workflow.
+- Navigation loads complete server-rendered pages. Interactive regions hydrate
+  as Svelte islands after first paint; menus keep native `<details>` fallbacks.
 
 ## Motion
 
-- 150–200ms colour/transform transitions only; no entrance choreography.
-- Press feedback is instant (`btn` handles it).
-- `prefers-reduced-motion` collapses every animation and transition.
+- 150–200ms colour/transform transitions, a soft rise on page enter, and a
+  subtle progress/reveal choreography defined in `src/app.css`.
+- `prefers-reduced-motion: reduce` collapses every animation and transition.
 
 ## Rules
 
-**Do** keep the cream canvas, reserve amber for the single primary action, use
-6px radii, separate with hairline borders, use DM Sans ≥400, keep mono for
+**Do** keep the cream canvas, reserve orange for small accents, use 4px radii,
+separate with hairline stone borders, use pastel surfaces sparingly, use
+Instrument Serif for display/page titles and Geist for UI, keep mono for
 technical text, and use semantic tokens only.
 
-**Don't** use white as the page background, put two amber CTAs in one view, add
-drop shadows to cards, exceed 12px radius, stack two dark chambers on one screen,
-or use chromatic colour as decoration.
+**Don't** use white as the page background, put two primary CTAs in one view,
+add drop shadows to cards, use orange for large fills or body text, stack two
+dark chambers on one screen, or use chromatic colour as decoration.
 
 ## Files
 
-- `static/css/input.css` — theme tokens, the local font and a minimal element base.
-  No component classes.
-- `static/fonts/dm-sans-*.woff2` — self-hosted font (CSP is `font-src 'self'`).
-- `static/favicon.svg` — ink tile + gold Book Fork mark (book with a fork cut into its edge).
-- `templates/components/` — `brand`, `icons`, `nav`, `toast`, `status`.
+- `src/app.css` — Tailwind v4 import, design tokens, base typography, shared
+  shell/marketing styles and motion.
+- `src/app-ui.css` — `bf-*` product, auth and admin component classes.
+- `src/fonts.css` — self-hosted `@font-face` declarations.
+- `static/assets/fonts/` — committed woff2 files and OFL licences.
+- `src/lib/components/app/` — Svelte islands (menus, estimate, job/review,
+  providers, glossaries, invoice, toast).
+- `src/lib/components/ui/` — local shadcn-svelte primitives (button, badge,
+  dropdown-menu, sheet, tabs, progress).
+- `templates/components/` — `brand`, `icons`, `nav`, `toast`, `status`,
+  `analytics`.
 - `templates/layouts/` — `base` (app), `auth`.

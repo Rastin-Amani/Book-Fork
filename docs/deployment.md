@@ -7,8 +7,8 @@ web process. Object storage is local by default and S3-compatible optionally.
 
 ## Containers
 
-`Dockerfile` is multi-stage: stage 1 builds frontend assets (Tailwind + daisyUI +
-vendored HTMX/Alpine) with Node, stage 2 is a Python 3.14 slim runtime that copies
+`Dockerfile` is multi-stage: stage 1 builds frontend assets (Svelte islands +
+Tailwind CSS via Vite) with Node, stage 2 is a Python 3.14 slim runtime that copies
 only the built assets. **Node is not present in the runtime image.**
 
 `compose.yaml` wires `pocketbase`, `app`, `worker`, and an optional `minio`

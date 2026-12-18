@@ -84,8 +84,9 @@ The top navigation is: **Dashboard**, **Translations**, **Documents**,
 **Glossaries**, **Memory**, **Providers**. The dark **New translation** button is
 in the top bar on every app page.
 
-> **Tip.** Internal navigation is HTMX-driven: the page shell stays put and only
-> the content area changes. This is expected.
+> **Tip.** Navigation loads complete server-rendered pages. Interactive areas
+> such as estimates, job progress, review edits and provider actions update in
+> place once the page's script has loaded.
 
 ---
 
@@ -125,7 +126,7 @@ maximum upload size (default **100 MiB / 104,857,600 bytes**, set by the
 
 ### Estimate
 
-Choose **Estimate** to see a server-rendered estimate card:
+Choose **Estimate** to see the estimate card updated in place:
 
 - **Source words** and **estimated pages** (approximate).
 - The resolved **Provider** and **Model**.

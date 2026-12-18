@@ -22,7 +22,7 @@
 <p align="center">
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.14-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.14"></a>
   <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI"></a>
-  <a href="https://htmx.org/"><img src="https://img.shields.io/badge/HTMX-3366CC?style=flat-square&logo=htmx&logoColor=white" alt="HTMX"></a>
+  <a href="https://svelte.dev/"><img src="https://img.shields.io/badge/Svelte-5-FF3E00?style=flat-square&logo=svelte&logoColor=white" alt="Svelte 5"></a>
   <a href="https://pocketbase.io/"><img src="https://img.shields.io/badge/PocketBase-b8dbe4?style=flat-square&logo=pocketbase&logoColor=black" alt="PocketBase"></a>
   <a href="docs/deployment.md"><img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker"></a>
   <a href="docs/architecture.md"><img src="https://img.shields.io/badge/no-Redis-DC382D?style=flat-square&logo=redis&logoColor=white" alt="No Redis"></a>
@@ -173,8 +173,8 @@ translation itself.
 
 | Layer | Technology |
 |---|---|
-| Web | Python 3.14, FastAPI, Jinja2, HTMX 2, Alpine.js 3 |
-| UI | Tailwind CSS 4, daisyUI 5, self-hosted DM Sans, “Warm Paper Workspace” theme |
+| Web | Python 3.14, FastAPI, Jinja2 |
+| UI | Svelte 5 islands, Vite 8, Tailwind CSS 4, shadcn-svelte, self-hosted Instrument Serif + Geist, warm paper theme |
 | Data | [PocketBase](https://pocketbase.io) 0.40 — schema in `pb_migrations/` |
 | Worker | Standalone asyncio process (`python -m worker.main`) |
 | Documents | PyMuPDF (PDF), lxml (EPUB), pysbd (segmentation), Babel/CLDR (languages) |
@@ -231,7 +231,7 @@ npm install
 cp .env.example .env
 uv run python scripts/generate_secrets.py   # paste the generated secrets into .env
 
-# 3. Frontend assets (vendored HTMX/Alpine + compiled Tailwind/daisyUI)
+# 3. Frontend assets (Svelte islands + Tailwind CSS via Vite)
 npm run build
 
 # 4. PocketBase (separate terminal)
@@ -332,8 +332,9 @@ Book Fork is **pre-1.0**. These are deliberate, documented limits, not surprises
   scale the worker separately for multiple replicas.
 - **Personal workspaces only.** Membership and roles are modelled and enforced,
   but there is no invitation flow yet.
-- **No general REST API.** The JSON surface is `/api/me`, health endpoints and
-  `/metrics`; the product is server-rendered.
+- **No general REST API.** The JSON surface is `/api/me`, health endpoints,
+  `/metrics`, and the route-level fetch/JSON responses used by the browser
+  islands; the product is server-rendered.
 
 See the [FAQ](docs/faq.md) for the full list with context.
 
@@ -342,8 +343,9 @@ See the [FAQ](docs/faq.md) for the full list with context.
 ```
 app/            FastAPI app: routes, services, translation engine, repositories
 worker/         Durable worker entrypoint, runner and job executor
-templates/      Jinja views (full page or HTMX fragment)
-static/         CSS/JS sources, fonts, icons; built assets are generated
+templates/      Jinja views (full pages with Svelte island mount points)
+src/            Svelte islands, local UI primitives, Tailwind design tokens
+static/         Self-hosted fonts, icons; built CSS/JS/chunks are generated
 pb_migrations/  PocketBase schema migrations
 seeds/          Languages, providers, profiles, prompts, settings
 scripts/        Seeding, auth configuration, secrets, retention
@@ -362,8 +364,8 @@ make check         # all of the above
 
 - **427 tests**, hermetic: no live PocketBase or network required.
 - CI runs ruff, mypy and pytest on every push to `main` and every pull request.
-- The frontend build (`npm run build`) vendors HTMX/Alpine and compiles
-  Tailwind/daisyUI.
+- The frontend build (`npm run build`) bundles the Svelte islands, Tailwind CSS
+  and lazy chunks with Vite; `npm run check` type-checks the islands.
 
 Contributor setup and conventions: [`CONTRIBUTING.md`](CONTRIBUTING.md) ·
 [`docs/development.md`](docs/development.md) · [`docs/testing.md`](docs/testing.md).

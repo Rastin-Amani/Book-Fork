@@ -19,7 +19,7 @@ uv sync
 npm install
 cp .env.example .env
 uv run python scripts/generate_secrets.py   # paste the three values into .env
-npm run build                                # vendor JS + compile Tailwind/daisyUI
+npm run build                                # build Svelte islands + Tailwind CSS
 ```
 
 Run the app and worker in separate terminals:
@@ -70,6 +70,7 @@ Book Fork has a few load-bearing conventions. Please respect them:
 | You want to… | Change |
 | --- | --- |
 | Add an HTTP page or form | `app/api/routes/` + `templates/` |
+| Add or change an interactive island | `src/lib/components/app/` + `src/main.ts` |
 | Add a business use case | `app/services/` or the relevant package (`translation/`, `billing/`, …) |
 | Add a PocketBase collection accessor | `app/repositories/` |
 | Add a document format adapter | `app/documents/adapters/` + parser/exporter |

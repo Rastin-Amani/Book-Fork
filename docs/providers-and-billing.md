@@ -112,8 +112,8 @@ The full lifecycle, configuration, verification rules and operations are in
 
 `app/billing/estimation.py` provides the reusable estimate shown before
 confirmation ("~ N source words, ~ M pages, $7"). It is wired into the
-new-translation workflow: `POST /app/translations/estimate` renders
-`partials/estimate.html` with source words, estimated pages, the resolved
-provider/model and either the book price or a "free with your key" notice. The
-estimate is always labelled approximate. See [`ui.md`](ui.md) and the
-[User Guide](user-guide.md).
+new-translation workflow: `POST /app/translations/estimate` returns a JSON
+estimate with source words, estimated pages, the resolved provider/model and
+either the book price or a "free with your key" notice, which the
+`translation-new` island renders in place. The estimate is always labelled
+approximate. See [`ui.md`](ui.md) and the [User Guide](user-guide.md).

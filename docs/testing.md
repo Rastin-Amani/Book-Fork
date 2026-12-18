@@ -20,8 +20,8 @@ uv run pytest -k billing # by keyword
 — warnings fail the suite except two documented ignores (Starlette's TestClient
 deprecation and pysbd's import-time `SyntaxWarning`).
 
-Current size: **62 unit test modules** and **4 integration modules** (~427 test
-functions).
+Current size: **64 unit test modules** and **6 integration modules** (486
+tests).
 
 ## 2. Hermetic by design
 
@@ -35,7 +35,8 @@ secrets, forces `APP_ENV=test`, and provides:
 - `client` — a Starlette `TestClient` context.
 
 Upstream HTTP is mocked with `httpx.MockTransport`. Integration tests exercise
-the real routes, middleware, CSRF and HTMX rendering against fakes.
+the real routes, middleware, CSRF, full-page rendering and the fetch/JSON
+contract against fakes.
 
 ## 3. Layout
 
@@ -74,10 +75,12 @@ Focused, dependency-light tests of a single module or service. Groups include:
 
 End-to-end behaviour through the HTTP layer:
 
-- `test_web.py` — pages, auth flow, CSRF enforcement, HTMX partials, access
+- `test_web.py` — pages, auth flow, CSRF enforcement, full-page rendering, access
   control (including cross-workspace 404s).
-- `test_ui_app.py` — authenticated app pages and mutations.
+- `test_ui_app.py` — authenticated app pages, islands and mutations.
 - `test_admin.py` — admin gating and CRUD.
+- `test_analytics.py` — analytics event headers and opt-out behaviour.
+- `test_billing_web.py` — checkout, invoice and webhook routes.
 - `test_e2e_flow.py` — the full upload → translate → download journey.
 
 ## 4. Fixtures and fakes

@@ -34,9 +34,8 @@ tracker is not rendered and no event is emitted.
 - Session replay and heatmaps are enabled, sampled at **15%**, with
   `maskLevel=strict` and `maxDuration=300000` ms.
 - Blocked from replay/heatmaps website-wide:
-  `#provider-form, #translate-form, .review-segment-form,
-  form[hx-post="/app/glossaries"], form[hx-post^="/app/glossaries/"],
-  form[action^="/admin/"], form[hx-post^="/admin/"]`.
+  `#provider-form, #translate-form, .bf-review-form,
+  form[action^="/app/glossaries"], form[action^="/admin/"]`.
   Provider keys, uploaded documents, review edits, glossaries and admin records
   never enter a replay.
 - The privacy policy discloses analytics, replay and heatmaps, and the DNT/GPC
@@ -50,12 +49,12 @@ All names are lowercase `snake_case` and under Umami's 50-character limit.
 | --- | --- | --- | --- | --- |
 | `app_cta_click` | Visitor clicks a marketing or journal link that opens the app's signup | Client, `data-umami-event` | `placement` (`nav`, `mobile_nav`, `hero`, `pricing_hero`, `pricing`, `cta_band`, `split`, `footer`, `footer_links`, `blog_header`, `blog_footer`, `blog_footer_links`, `blog_cta_band`) | Which pages and placements create account intent |
 | `app_login_click` | Returning visitor opens the app login | Client, `data-umami-event` | `placement` (same set) | Whether acquisition pages also serve returning users |
-| `signup_completed` | PocketBase created a brand-new account during the OAuth callback | Client, `?welcome=1` marker stripped by `app.js` | — | Is login converting into new accounts? |
-| `translation_created` | A translation job was created successfully (queued or awaiting payment) | Client, HX-Trigger on `POST /app/translations` | `billing` (`own_api`, `managed`), `quality` (profile id or `default`) | Do new accounts start a first book? |
-| `provider_connected` | A bring-your-own-model connection was saved | Client, HX-Trigger on `POST /app/providers` | `provider` (provider id) | Is the account ready to translate on its own key? |
+| `signup_completed` | PocketBase created a brand-new account during the OAuth callback | Client, `?welcome=1` marker stripped by `src/main.ts` | — | Is login converting into new accounts? |
+| `translation_created` | A translation job was created successfully (queued or awaiting payment) | Client, `X-Analytics-Event` on `POST /app/translations` | `billing` (`own_api`, `managed`), `quality` (profile id or `default`) | Do new accounts start a first book? |
+| `provider_connected` | A bring-your-own-model connection was saved | Client, `X-Analytics-Event` on `POST /app/providers` | `provider` (provider id) | Is the account ready to translate on its own key? |
 | `translation_downloaded` | A finished translation file is downloaded | Client, `data-umami-event` on the job download links | `format` (`pdf`, `epub`, `default`) | Does a started book reach a delivered result? |
-| `checkout_started` | A managed-book checkout was created and the browser is sent to Gumroad | Client, HX-Trigger on the invoice checkout route | — | Do activated users reach payment? |
-| `purchase_completed` | A **provider-confirmed** paid invoice is rendered (free-allowance invoices excluded), once per invoice per browser (local flag) | Client, marker in the invoice status fragment | — | Does activation turn into revenue? |
+| `checkout_started` | A managed-book checkout was created and the browser is sent to Gumroad | Client, `X-Analytics-Event` on the invoice checkout route | — | Do activated users reach payment? |
+| `purchase_completed` | A **provider-confirmed** paid invoice is rendered (free-allowance invoices excluded), once per invoice per browser (local flag) | Client, marker in the invoice island/fallback | — | Does activation turn into revenue? |
 
 No emails, names, API keys, document titles/bodies, prompts, translations,
 glossary terms, amounts or raw URLs are sent as properties. Payment success is

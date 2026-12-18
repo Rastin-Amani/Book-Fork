@@ -143,7 +143,7 @@ user-facing file-size limit is the `upload.maximum_file_size` system setting.
 | `CORS_ORIGINS` | no | `[]` | JSON array. |
 | `ENABLE_DOCS` | no | `true` | Disabled in production regardless. |
 | `SECURITY_HEADERS_ENABLED` | no | `true` | CSP + hardening headers. |
-| `CONTENT_SECURITY_POLICY` | no | built-in | Override the HTMX/Alpine-compatible default. |
+| `CONTENT_SECURITY_POLICY` | no | built-in | Override the bundled-assets default CSP. |
 | `FORWARDED_ALLOW_IPS` | no | `127.0.0.1` | Proxies trusted for `X-Forwarded-*`. |
 | `ROOT_PATH` | no | — | When mounted under a sub-path. |
 | `RATE_LIMIT_ENABLED` | no | `true` | Master switch. |

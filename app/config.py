@@ -143,7 +143,7 @@ class Settings(BaseSettings):
 
     # -- browser security headers -------------------------------------------
     security_headers_enabled: bool = True
-    # Override to tighten/replace the default HTMX+Alpine-compatible policy.
+    # Override to tighten/replace the default bundled-assets policy.
     content_security_policy: str | None = None
 
     # -- reverse proxy / deployment -----------------------------------------

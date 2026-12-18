@@ -59,9 +59,11 @@ replicas; move to a shared store when scaled out.
 
 `app/web/security_headers.py` sets CSP, `X-Content-Type-Options`, `Referrer-Policy`,
 `Permissions-Policy`, `X-Frame-Options`, `Cross-Origin-Opener-Policy` and HSTS (in
-production). The default CSP is explicitly HTMX/Alpine-compatible
-(`'unsafe-eval'` for Alpine's evaluator, `'unsafe-inline'` for inline styles) and is
-overridable with `CONTENT_SECURITY_POLICY`.
+production). The compiled Svelte islands and Tailwind bundle are same-origin
+assets, so the default CSP allows `script-src 'self'` without `'unsafe-eval'`.
+Inline style attributes remain allowed for floating positioning and progress
+indicators (`style-src 'self' 'unsafe-inline'`). The policy is overridable with
+`CONTENT_SECURITY_POLICY`.
 
 ## Rate limiting & abuse prevention
 

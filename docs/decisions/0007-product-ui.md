@@ -30,6 +30,12 @@ bespoke visual design.
 - The UI is restyleable without touching routing/handlers.
 
 > **Update (Phase 8).** The "visuals later" posture is complete: bespoke visual
-> design was delivered as the "Warm Paper Workspace" daisyUI theme, applied
-> without changing routing or handlers — exactly as anticipated. See
-> [`../../DESIGN.md`](../../DESIGN.md).
+> design was delivered, applied without changing routing or handlers — exactly
+> as anticipated. See [`../../DESIGN.md`](../../DESIGN.md).
+>
+> **Superseded in part (0.9.0).** Full-page server rendering, per-request
+> repositories, polling only while active and language-driven direction remain.
+> The HTMX shell/partial swaps, Alpine.js, daisyUI and the "Warm Paper Workspace"
+> theme were replaced by Svelte 5 islands over complete server-rendered pages and
+> the warm paper design system; see
+> [ADR 0009](0009-svelte-islands.md).
