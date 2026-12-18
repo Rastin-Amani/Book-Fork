@@ -1,8 +1,60 @@
 # Changelog
 
 All notable changes to Book Fork. This project uses a phase-based build; the
-current release is **0.8.1** and is described below as delivered phases. Dates
+current release is **0.9.0** and is described below as delivered phases. Dates
 come from the project’s architecture decision records.
+
+## [0.9.0] — 2026-12-18
+
+**Status: Svelte island UI and warm paper design refresh.**
+
+### UI
+
+- Replace the HTMX + Alpine.js + daisyUI shell with complete server-rendered
+  Jinja pages that hydrate interactive regions as lazily loaded Svelte 5
+  islands: translation estimate, job status/actions, segment review, providers
+  table, glossary terms, invoice status, account/mobile menus and toasts.
+  Server-rendered fallbacks keep forms and menus usable without JavaScript.
+- Move the frontend build to Vite 8 + Tailwind CSS 4 + local
+  shadcn-svelte/bits-ui primitives; publish `static/app.css`, `static/app.js`,
+  lazy chunks and brotli sidecars from `scripts/copy-build.mjs`, and remove
+  vendored HTMX/Alpine scripts and the old daisyUI theme.
+- Introduce the warm paper workspace design (cream canvas, charcoal ink, 4px
+  geometry, stone hairlines, pastel stat cards, orange accent) with self-hosted
+  Instrument Serif + Geist and Armenian/Cyrillic fallbacks; rewrite `DESIGN.md`
+  and the app, auth, admin and error templates.
+
+### Backend
+
+- Add `app/web/responses.py` for progressive-enhancement mutations: ordinary
+  form posts still use `303` redirects, while `Accept: application/json` or
+  `X-Requested-With: fetch` callers receive `{"ok": true, "redirect": …}` JSON
+  (with resource payloads) or `{"ok": false, "message": …}` errors. Route-level
+  JSON payloads now cover estimates, job status/actions, review segments,
+  providers, glossary terms, invoices and admin CRUD.
+- Replace the `HX-Trigger` analytics channel with `X-Analytics-Event` headers
+  consumed by the fetch client; inject Umami tags only after paint on allowed
+  hosts and keep DNT/GPC opt-outs.
+- Tighten the default CSP to `script-src 'self'` (drop `'unsafe-eval'`); inline
+  styles remain allowed for positioning and progress indicators.
+
+### Tests
+
+- Update unit and integration coverage for full-page rendering, JSON
+  mutations, CSP, analytics headers, admin/billing redirects and download
+  anchors; the suite now reports 486 passing tests.
+
+### Documentation
+
+- Refresh README, DESIGN.md, API reference, architecture, development, testing,
+  deployment, operations, security, configuration, UI, billing and provider
+  docs; add ADR 0009 and mark the superseded parts of ADRs 0001 and 0007.
+
+### Known limitations at 0.9.0
+
+- Interactive estimate, live job/invoice polling and in-place edits require
+  JavaScript; without it, pages render server fallbacks and forms submit with
+  ordinary redirects.
 
 ## [0.8.1] — 2026-12-05
 

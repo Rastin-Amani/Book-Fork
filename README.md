@@ -41,7 +41,7 @@
 </p>
 
 <p align="center">
-  <sub>v0.8.1 · pre-1.0 · MIT · 487 tests · CI runs ruff, mypy and pytest</sub>
+  <sub>v0.9.0 · pre-1.0 · MIT · 486 tests · CI runs ruff, mypy and pytest</sub>
 </p>
 
 <p align="center">
@@ -362,7 +362,7 @@ make typecheck     # mypy (strict)
 make check         # all of the above
 ```
 
-- **427 tests**, hermetic: no live PocketBase or network required.
+- **486 tests**, hermetic: no live PocketBase or network required.
 - CI runs ruff, mypy and pytest on every push to `main` and every pull request.
 - The frontend build (`npm run build`) bundles the Svelte islands, Tailwind CSS
   and lazy chunks with Vite; `npm run check` type-checks the islands.
