@@ -36,6 +36,7 @@ from app.observability.events import BILLING_SIGNATURE_FAILED, emit
 from app.schemas.billing import BillingInvoice
 from app.schemas.translation import TranslationJob
 from app.web.analytics import analytics_headers
+from app.web.responses import mutation_response, wants_json
 from app.web.templating import render
 
 router = APIRouter(prefix="/app/settings/billing", tags=["billing"])
@@ -134,6 +135,8 @@ async def invoice_status(
     repos: ReposDep,
 ) -> Response:
     invoice = await _owned_invoice(repos, workspace.id, invoice_id)
+    if wants_json(request):
+        return JSONResponse({"ok": True, "invoice": _invoice_payload(invoice)})
     job = await _job_or_none(repos, invoice.job)
     return render(
         request,
@@ -161,6 +164,8 @@ async def invoice_checkout(
     try:
         invoice = await billing.create_checkout(invoice, user_email=user.email)
     except BookForkError as exc:
+        if wants_json(request):
+            return JSONResponse({"ok": False, "message": exc.message}, status_code=exc.status_code)
         job = await _job_or_none(repos, invoice.job)
         return render(
             request,
@@ -176,7 +181,7 @@ async def invoice_checkout(
         )
     if not invoice.checkout_url:
         raise UpstreamError("The payment provider did not return a checkout URL.")
-    return _redirect(
+    return mutation_response(
         request,
         invoice.checkout_url,
         analytics=analytics_headers(request, "checkout_started"),
@@ -195,10 +200,24 @@ async def invoice_reconcile(
     invoice = await _owned_invoice(repos, workspace.id, invoice_id)
     billing = await build_billing_service(get_ctx(request), repos)
     error = None
+    error_status = 200
     try:
         invoice = await billing.reconcile(invoice)
     except BookForkError as exc:
         error = exc.message
+        error_status = exc.status_code
+    if wants_json(request):
+        if error:
+            return JSONResponse(
+                {
+                    "ok": False,
+                    "message": error,
+                    "error": error,
+                    "invoice": _invoice_payload(invoice),
+                },
+                status_code=error_status,
+            )
+        return JSONResponse({"ok": True, "error": None, "invoice": _invoice_payload(invoice)})
     job = await _job_or_none(repos, invoice.job)
     return render(
         request,
@@ -323,13 +342,18 @@ async def _job_or_none(repos: ReposDep, job_id: str | None) -> TranslationJob | 
         return None
 
 
-def _redirect(
-    request: Request, location: str, *, analytics: dict[str, str] | None = None
-) -> Response:
-    if request.headers.get("HX-Request", "").lower() == "true":
-        response = Response(status_code=200)
-        response.headers["HX-Redirect"] = location
-        if analytics:
-            response.headers.update(analytics)
-        return response
-    return RedirectResponse(location, status_code=303)
+def _invoice_payload(invoice: BillingInvoice) -> dict[str, object]:
+    provider = getattr(invoice.provider, "value", invoice.provider)
+    status = getattr(invoice.status, "value", invoice.status)
+    return {
+        "id": invoice.id,
+        "status": str(status),
+        "reference": invoice.reference,
+        "amount": float(invoice.amount or 0),
+        "currency": invoice.currency,
+        "provider": str(provider),
+        "provider_reference": invoice.provider_reference,
+        "paid_amount": invoice.paid_amount,
+        "failure_reason": invoice.failure_reason,
+        "checkout_url": invoice.checkout_url,
+    }

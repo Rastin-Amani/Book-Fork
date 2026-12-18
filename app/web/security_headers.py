@@ -1,14 +1,12 @@
 """Browser security response headers.
 
-A single place that attaches defensive headers to every response. The CSP is
-compatible with the actual HTMX + Alpine + daisyUI setup: Alpine's standard build
-evaluates expressions with ``new Function`` (hence ``'unsafe-eval'``) and daisyUI
-plus Alpine set inline style attributes (hence ``style-src 'unsafe-inline'``).
-Blindly shipping a maximally strict CSP would break the application, so the
-policy is explicit and documented rather than copied.
+A single place that attaches defensive headers to every response. The compiled
+Svelte islands and Tailwind bundle are same-origin assets, so scripts need no
+``'unsafe-eval'``. Inline style attributes are still set by bits-ui/floating
+positioning and progress indicators, hence ``style-src 'unsafe-inline'``.
 
 The policy is overridable with ``CONTENT_SECURITY_POLICY`` for deployments that
-build Alpine's CSP-compatible bundle or otherwise tighten it.
+want to tighten style attributes further.
 """
 
 from __future__ import annotations
@@ -22,7 +20,7 @@ from starlette.responses import Response
 
 DEFAULT_CSP = (
     "default-src 'self'; "
-    "script-src 'self' 'unsafe-eval'; "
+    "script-src 'self'; "
     "style-src 'self' 'unsafe-inline'; "
     "img-src 'self' data:; "
     "font-src 'self'; "
@@ -40,8 +38,8 @@ def csp_with_analytics(csp: str, script_url: str) -> str:
     origin = f"{parts.scheme}://{parts.netloc}"
     return (
         csp.replace(
-            "script-src 'self' 'unsafe-eval';",
-            f"script-src 'self' 'unsafe-eval' {origin};",
+            "script-src 'self';",
+            f"script-src 'self' {origin};",
         )
         .replace("img-src 'self' data:;", f"img-src 'self' data: {origin};")
         .replace("connect-src 'self';", f"connect-src 'self' {origin};")

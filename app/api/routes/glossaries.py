@@ -5,11 +5,11 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import APIRouter, Form, Request, Response
-from fastapi.responses import HTMLResponse
 
 from app.api.dependencies import CsrfProtected, ReposDep, WorkspaceDep
 from app.exceptions import NotFoundError
 from app.schemas.knowledge import Glossary
+from app.web.responses import mutation_response
 from app.web.templating import render
 
 router = APIRouter(prefix="/app/glossaries", tags=["glossaries"])
@@ -43,9 +43,11 @@ async def create_glossary(
             "enabled": True,
         }
     )
-    response = Response(status_code=200)
-    response.headers["HX-Redirect"] = f"/app/glossaries/{glossary.id}"
-    return response
+    return mutation_response(
+        request,
+        f"/app/glossaries/{glossary.id}",
+        payload={"glossary": {"id": glossary.id, "name": glossary.name}},
+    )
 
 
 @router.get("/{glossary_id}")
@@ -85,7 +87,11 @@ async def add_term(
             "notes": notes.strip()[:2000] or None,
         }
     )
-    return render(request, "partials/glossary_term_row.html", {"glossary": glossary, "term": term})
+    return mutation_response(
+        request,
+        f"/app/glossaries/{glossary.id}",
+        payload={"term": _term_payload(term)},
+    )
 
 
 @router.post("/{glossary_id}/terms/{term_id}/delete")
@@ -101,7 +107,7 @@ async def delete_term(
     term = await repos.glossary_terms.get(term_id)
     if term.glossary == glossary.id:
         await repos.glossary_terms.delete(term.id)
-    return HTMLResponse("")
+    return mutation_response(request, f"/app/glossaries/{glossary.id}")
 
 
 async def _owned(repos: ReposDep, workspace_id: str, glossary_id: str) -> Glossary:
@@ -109,3 +115,16 @@ async def _owned(repos: ReposDep, workspace_id: str, glossary_id: str) -> Glossa
     if glossary.workspace != workspace_id:
         raise NotFoundError("Glossary not found.")
     return glossary
+
+
+def _term_payload(term: object) -> dict[str, object]:
+    return {
+        "id": getattr(term, "id", ""),
+        "glossary": getattr(term, "glossary", ""),
+        "source_language": getattr(term, "source_language", ""),
+        "target_language": getattr(term, "target_language", ""),
+        "source_term": getattr(term, "source_term", ""),
+        "target_term": getattr(term, "target_term", ""),
+        "preferred": bool(getattr(term, "preferred", False)),
+        "forbidden": bool(getattr(term, "forbidden", False)),
+    }

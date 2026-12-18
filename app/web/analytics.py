@@ -1,9 +1,9 @@
 """Umami product events.
 
-Mutating routes return an ``analytics-event`` HX-Trigger entry; the browser
-forwards it to ``umami.track``. Keeping the event in the client session is what
-lets Umami count the person who actually completed the action instead of an
-anonymous server request.
+Mutating routes attach an ``X-Analytics-Event`` response header containing
+``{name, data}``. The fetch-enhanced browser client forwards it to
+``umami.track`` before following the redirect, so the event is counted for the
+client session that actually completed the action.
 """
 
 from __future__ import annotations
@@ -11,6 +11,8 @@ from __future__ import annotations
 import json
 
 from fastapi import Request
+
+ANALYTICS_EVENT_HEADER = "X-Analytics-Event"
 
 
 def analytics_headers(
@@ -23,4 +25,4 @@ def analytics_headers(
     payload: dict[str, object] = {"name": name}
     if data:
         payload["data"] = data
-    return {"HX-Trigger": json.dumps({"analytics-event": payload})}
+    return {ANALYTICS_EVENT_HEADER: json.dumps(payload)}

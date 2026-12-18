@@ -6,7 +6,7 @@ import asyncio
 from typing import Annotated
 
 from fastapi import APIRouter, Form, Request, Response
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from app.api.dependencies import (
     CsrfProtected,
@@ -19,6 +19,7 @@ from app.api.runtime import build_credential_service, build_provider_runtime
 from app.observability.events import PROVIDER_CONNECTION_TESTED, emit
 from app.providers.testing import ProviderConnectionTester
 from app.web.analytics import analytics_headers
+from app.web.responses import mutation_response, wants_json
 from app.web.templating import render
 
 router = APIRouter(prefix="/app/providers", tags=["providers"])
@@ -77,12 +78,12 @@ async def create_provider(
         service_token = await ctx.ensure_service_token()
         credentials = build_credential_service(ctx.pocketbase, ctx.settings, token=service_token)
         await credentials.store(connection.id, api_key.strip())
-    response = Response(status_code=200)
-    response.headers["HX-Redirect"] = "/app/providers"
-    response.headers.update(
-        analytics_headers(request, "provider_connected", {"provider": provider_id})
+    return mutation_response(
+        request,
+        "/app/providers",
+        analytics=analytics_headers(request, "provider_connected", {"provider": provider_id}),
+        payload={"connection": _connection_payload(connection)},
     )
-    return response
 
 
 @router.post("/{connection_id}/credential")
@@ -101,17 +102,19 @@ async def update_credential(
     """
     connection = await repos.connections.get(connection_id)
     if connection.workspace != workspace.id:
-        return HTMLResponse('<span class="badge badge-error">Not found</span>', status_code=404)
+        return _error(request, "Provider not found.", 404)
     key = api_key.strip()
     if not key:
-        return HTMLResponse(
-            '<span class="badge badge-error">API key is required</span>', status_code=422
-        )
+        return _error(request, "API key is required.", 422)
     ctx = get_ctx(request)
     service_token = await ctx.ensure_service_token()
     credentials = build_credential_service(ctx.pocketbase, ctx.settings, token=service_token)
     await credentials.store(connection.id, key)
-    return render(request, "partials/provider_row.html", {"connection": connection})
+    return mutation_response(
+        request,
+        "/app/providers",
+        payload={"connection": _connection_payload(connection)},
+    )
 
 
 @router.post("/{connection_id}/test")
@@ -125,7 +128,7 @@ async def test_provider(
 ) -> Response:
     connection = await repos.connections.get(connection_id)
     if connection.workspace != workspace.id:
-        return HTMLResponse('<span class="badge badge-error">Not found</span>', status_code=404)
+        return _error(request, "Provider not found.", 404)
     ctx = get_ctx(request)
     service_token = await ctx.ensure_service_token()
     runtime = build_provider_runtime(
@@ -147,6 +150,17 @@ async def test_provider(
         connection_id=connection.id,
         ok=bool(getattr(result, "ok", False)),
     )
+    if wants_json(request):
+        return JSONResponse(
+            {
+                "ok": True,
+                "result": {
+                    "ok": bool(result.ok),
+                    "status": result.status.value,
+                    "message": result.message,
+                },
+            }
+        )
     return render(request, "partials/connection_test.html", {"result": result})
 
 
@@ -160,9 +174,13 @@ async def toggle_provider(
 ) -> Response:
     connection = await repos.connections.get(connection_id)
     if connection.workspace != workspace.id:
-        return HTMLResponse("", status_code=404)
+        return _error(request, "Provider not found.", 404)
     connection = await repos.connections.update(connection.id, {"enabled": not connection.enabled})
-    return render(request, "partials/provider_row.html", {"connection": connection})
+    return mutation_response(
+        request,
+        "/app/providers",
+        payload={"connection": _connection_payload(connection)},
+    )
 
 
 @router.post("/{connection_id}/delete")
@@ -174,6 +192,24 @@ async def delete_provider(
     _csrf: CsrfProtected,
 ) -> Response:
     connection = await repos.connections.get(connection_id)
-    if connection.workspace == workspace.id:
-        await repos.connections.delete(connection.id)
-    return HTMLResponse("")
+    if connection.workspace != workspace.id:
+        return _error(request, "Provider not found.", 404)
+    await repos.connections.delete(connection.id)
+    return mutation_response(request, "/app/providers")
+
+
+def _connection_payload(connection: object) -> dict[str, object]:
+    mode = getattr(connection, "billing_mode", None)
+    return {
+        "id": getattr(connection, "id", ""),
+        "name": getattr(connection, "name", ""),
+        "base_url": getattr(connection, "base_url", None),
+        "billing_mode": getattr(mode, "value", mode) or "managed",
+        "enabled": bool(getattr(connection, "enabled", True)),
+    }
+
+
+def _error(request: Request, message: str, status_code: int) -> Response:
+    if wants_json(request):
+        return JSONResponse({"ok": False, "message": message}, status_code=status_code)
+    return HTMLResponse(message, status_code=status_code)

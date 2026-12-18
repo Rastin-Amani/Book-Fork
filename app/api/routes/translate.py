@@ -7,7 +7,7 @@ from collections.abc import AsyncIterator
 from typing import Annotated
 
 from fastapi import APIRouter, File, Form, Request, Response, UploadFile
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 
 from app.api.dependencies import (
     CsrfProtected,
@@ -33,8 +33,9 @@ from app.language.detector import LangidDetector
 from app.language.registry import PocketBaseLanguageRegistry
 from app.observability.events import JOB_CREATED, UPLOAD, emit
 from app.schemas.documents import Document
-from app.schemas.translation import TranslationJob
+from app.schemas.translation import TranslationJob, TranslationSegment
 from app.web.analytics import analytics_headers
+from app.web.responses import mutation_response, wants_json
 from app.web.templating import render
 
 router = APIRouter(prefix="/app/translations", tags=["translations"])
@@ -78,17 +79,15 @@ async def estimate(
     quality_mode: Annotated[str, Form()] = "",
 ) -> Response:
     if target_language in ("", "auto"):
-        return render(
-            request, "partials/estimate_error.html", {"message": "Choose a target language."}
-        )
+        return JSONResponse({"ok": False, "message": "Choose a target language."}, status_code=422)
     if not document_id:
-        return render(request, "partials/estimate_error.html", {"message": "Choose a document."})
+        return JSONResponse({"ok": False, "message": "Choose a document."}, status_code=422)
     document = await repos.documents.get(document_id)
     if document.workspace != workspace.id:
         raise NotFoundError("Document not found.")
-    source = await _resolve_source(request, repos, workspace.id, document, source_language)
-    service = build_job_service(repos, build_settings_service(repos))
     try:
+        source = await _resolve_source(request, repos, workspace.id, document, source_language)
+        service = build_job_service(repos, build_settings_service(repos))
         plan = await service.build_plan(
             workspace_id=workspace.id,
             source_language=source,
@@ -98,11 +97,27 @@ async def estimate(
         )
         view = await service.estimate(document=document, plan=plan)
     except ValidationError as exc:
-        return render(request, "partials/estimate_error.html", {"message": exc.message})
-    return render(
-        request,
-        "partials/estimate.html",
-        {"estimate": view, "source": source, "target": target_language},
+        return JSONResponse({"ok": False, "message": exc.message}, status_code=422)
+    provider_name = "Auto"
+    if view.provider_connection_id:
+        try:
+            provider_name = (await repos.connections.get(view.provider_connection_id)).name
+        except NotFoundError:
+            provider_name = "Auto"
+    return JSONResponse(
+        {
+            "ok": True,
+            "estimate": {
+                "words": view.estimate.words,
+                "pages": view.pages,
+                "blocks": view.blocks,
+                "price": view.price,
+                "currency": view.currency,
+                "billing_mode": view.billing_mode,
+                "provider_connection": provider_name,
+                "model_identifier": view.model_identifier or "auto",
+            },
+        }
     )
 
 
@@ -146,9 +161,7 @@ async def create_translation(
         if document.workspace != workspace.id:
             raise NotFoundError("Document not found.")
     else:
-        return render(
-            request, "partials/estimate_error.html", {"message": "Upload a document to continue."}
-        )
+        raise ValidationError("Upload a document to continue.")
 
     await limits.check_job_create(workspace.id)
     source = await _resolve_source(request, repos, workspace.id, document, source_language)
@@ -188,19 +201,18 @@ async def create_translation(
         if invoice is not None and invoice.status != "paid":
             target = f"/app/settings/billing/invoices/{invoice.id}"
     emit(JOB_CREATED, workspace_id=workspace.id, job_id=job.id, target_language=target_language)
-    response = Response(status_code=200)
-    response.headers["HX-Redirect"] = target
-    response.headers.update(
-        analytics_headers(
+    return mutation_response(
+        request,
+        target,
+        analytics=analytics_headers(
             request,
             "translation_created",
             {
                 "billing": "managed" if needs_payment else "own_api",
                 "quality": quality_mode or "default",
             },
-        )
+        ),
     )
-    return response
 
 
 @router.get("/{job_id}")
@@ -215,7 +227,11 @@ async def job_page(
     return render(
         request,
         "pages/app/job.html",
-        {"job": job, "document": document},
+        {
+            "job": job,
+            "document": document,
+            "job_payload": _job_payload(job),
+        },
     )
 
 
@@ -224,6 +240,8 @@ async def job_status(
     request: Request, job_id: str, workspace: WorkspaceDep, repos: ReposDep
 ) -> Response:
     job = await _owned_job(repos, workspace.id, job_id)
+    if wants_json(request):
+        return JSONResponse({"ok": True, "job": _job_payload(job)})
     return render(request, "partials/job_status.html", {"job": job})
 
 
@@ -233,7 +251,7 @@ async def cancel_job(
 ) -> Response:
     job = await _owned_job(repos, workspace.id, job_id)
     job = await repos.jobs.update(job.id, {"cancellation_requested": True})
-    return render(request, "partials/job_status.html", {"job": job})
+    return _job_action_response(request, job)
 
 
 @router.post("/{job_id}/retry")
@@ -263,7 +281,7 @@ async def retry_job(
             "metadata": metadata,
         },
     )
-    return render(request, "partials/job_status.html", {"job": job})
+    return _job_action_response(request, job)
 
 
 @router.get("/{job_id}/download")
@@ -345,7 +363,16 @@ async def review(
         _owned_job(repos, workspace.id, job_id),
         repos.segments.list_for_job(job_id),
     )
-    return render(request, "pages/app/review.html", {"job": job, "segments": segments})
+    return render(
+        request,
+        "pages/app/review.html",
+        {
+            "job": job,
+            "segments": segments,
+            "job_payload": _job_payload(job),
+            "segments_payload": [_segment_payload(segment) for segment in segments],
+        },
+    )
 
 
 @router.post("/{job_id}/segments/{segment_id}")
@@ -370,7 +397,11 @@ async def update_segment(
         segment.id,
         fields,
     )
-    return render(request, "partials/segment_row.html", {"job": job, "segment": segment})
+    if wants_json(request):
+        return JSONResponse({"ok": True, "segment": _segment_payload(segment)})
+    return RedirectResponse(
+        f"/app/translations/{job.id}/review#segment-{segment.id}", status_code=303
+    )
 
 
 async def _owned_job(repos: ReposDep, workspace_id: str, job_id: str) -> TranslationJob:
@@ -415,3 +446,76 @@ async def _resolve_source(
         },
     )
     return detection.language
+
+
+_ACTIVE_JOB_STATUSES = {
+    "queued",
+    "preparing",
+    "parsing",
+    "segmenting",
+    "translating",
+    "finalizing",
+    "cancelling",
+}
+
+
+def _job_status_value(job: TranslationJob) -> str:
+    return str(getattr(job.status, "value", job.status))
+
+
+def _job_payload(job: TranslationJob) -> dict[str, object]:
+    status = _job_status_value(job)
+    outputs = (job.metadata or {}).get("outputs") or {}
+    downloads: list[dict[str, str]] = []
+    if job.output_storage_key:
+        if outputs:
+            for fmt in ("pdf", "epub"):
+                if outputs.get(fmt):
+                    downloads.append(
+                        {
+                            "format": fmt,
+                            "label": fmt.upper(),
+                            "url": f"/app/translations/{job.id}/download?format={fmt}",
+                        }
+                    )
+        if not downloads:
+            downloads.append(
+                {
+                    "format": "default",
+                    "label": "Download result",
+                    "url": f"/app/translations/{job.id}/download",
+                }
+            )
+    order = (job.metadata or {}).get("order")
+    invoice_id = order.get("invoice_id") if isinstance(order, dict) else None
+    return {
+        "id": job.id,
+        "status": status,
+        "progress": job.progress or 0,
+        "completed_segments": job.completed_segments or 0,
+        "total_segments": job.total_segments or 0,
+        "failed_segments": job.failed_segments or 0,
+        "error_message": job.error_message,
+        "active": status in _ACTIVE_JOB_STATUSES,
+        "invoice_id": invoice_id,
+        "downloads": downloads,
+        "status_url": f"/app/translations/{job.id}/status",
+        "cancel_url": f"/app/translations/{job.id}/cancel",
+        "retry_url": f"/app/translations/{job.id}/retry",
+    }
+
+
+def _job_action_response(request: Request, job: TranslationJob) -> Response:
+    if wants_json(request):
+        return JSONResponse({"ok": True, "job": _job_payload(job)})
+    return RedirectResponse(f"/app/translations/{job.id}", status_code=303)
+
+
+def _segment_payload(segment: TranslationSegment) -> dict[str, object]:
+    status = getattr(segment.status, "value", segment.status)
+    return {
+        "id": segment.id,
+        "source_text": segment.source_text or "",
+        "translated_text": segment.translated_text or "",
+        "status": str(status),
+    }

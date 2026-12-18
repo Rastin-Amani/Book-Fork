@@ -1,4 +1,4 @@
-"""Server-rendered pages (full document or HTMX content region)."""
+"""Top-level page redirects."""
 
 from __future__ import annotations
 

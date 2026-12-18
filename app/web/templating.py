@@ -1,8 +1,7 @@
 """Jinja templating for the server-rendered web layer.
 
-The render helper is HTMX-aware: templates receive ``is_htmx`` so the base
-layout can emit only the content region for partial navigation while normal
-requests get the full application shell.
+Pages are rendered as complete documents; Svelte islands hydrate interactive
+regions and talk to JSON endpoints. Templates never emit HTMX attributes.
 """
 
 from __future__ import annotations
@@ -21,14 +20,9 @@ from app.version import __version__
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent.parent / "templates"
 
 
-def _is_htmx(request: Request) -> bool:
-    return request.headers.get("HX-Request", "").lower() == "true"
-
-
 def _context_processor(request: Request) -> dict[str, Any]:
     settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
     return {
-        "is_htmx": _is_htmx(request),
         "current_user": getattr(request.state, "user", None),
         "csrf_token": getattr(request.state, "csrf_token", ""),
         "csrf_cookie_name": CSRF_COOKIE_NAME,

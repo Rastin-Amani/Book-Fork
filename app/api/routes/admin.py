@@ -12,7 +12,7 @@ import json
 from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, Form, Request, Response
-from fastapi.responses import HTMLResponse
+from fastapi.responses import JSONResponse
 
 from app.admin.registry import (
     CATEGORY_TITLES,
@@ -27,6 +27,7 @@ from app.api.runtime import build_billing_service
 from app.exceptions import BookForkError, NotFoundError, ValidationError
 from app.observability.metrics import metrics
 from app.schemas.prompts import PromptStatus
+from app.web.responses import mutation_response, wants_json
 from app.web.templating import render
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -198,6 +199,8 @@ async def billing_reconcile(
     try:
         await billing.reconcile(invoice)
     except BookForkError as exc:
+        if wants_json(request):
+            return JSONResponse({"ok": False, "message": exc.message}, status_code=exc.status_code)
         invoices = await repos.invoices.list_open(per_page=100)
         return render(
             request,
@@ -205,7 +208,7 @@ async def billing_reconcile(
             {"invoices": invoices, "error": exc.message},
             status_code=exc.status_code,
         )
-    return _redirect("/admin/billing")
+    return mutation_response(request, "/admin/billing")
 
 
 @router.get("/{slug}")
@@ -266,6 +269,8 @@ async def resource_create(
         data = _payload(resource, form)
         await _repo_for(resource, repos).create(data)
     except ValidationError as exc:
+        if wants_json(request):
+            return JSONResponse({"ok": False, "message": exc.message}, status_code=422)
         return render(
             request,
             "pages/admin/resource_form.html",
@@ -278,7 +283,7 @@ async def resource_create(
             },
             status_code=422,
         )
-    return _redirect(f"/admin/{slug}")
+    return mutation_response(request, f"/admin/{slug}")
 
 
 @router.get("/{slug}/{record_id}/edit")
@@ -317,6 +322,8 @@ async def resource_update(
         data = _payload(resource, form)
         await _repo_for(resource, repos).update(record_id, data)
     except ValidationError as exc:
+        if wants_json(request):
+            return JSONResponse({"ok": False, "message": exc.message}, status_code=422)
         record = await _get_record(resource, repos, record_id)
         return render(
             request,
@@ -330,7 +337,7 @@ async def resource_update(
             },
             status_code=422,
         )
-    return _redirect(f"/admin/{slug}")
+    return mutation_response(request, f"/admin/{slug}")
 
 
 @router.post("/{slug}/{record_id}/delete")
@@ -346,7 +353,7 @@ async def resource_delete(
     if not resource.can_delete:
         raise NotFoundError("This resource cannot be deleted.")
     await _repo_for(resource, repos).delete(record_id)
-    return HTMLResponse("")
+    return mutation_response(request, f"/admin/{slug}")
 
 
 # -- prompt version operations ---------------------------------------------
@@ -366,7 +373,7 @@ async def activate_prompt_version(
         target = PromptStatus.ACTIVE if sibling.id == version.id else PromptStatus.ARCHIVED
         if sibling.status != target:
             await repos.prompt_versions.update(sibling.id, {"status": target.value})
-    return _redirect("/admin/prompt-versions")
+    return mutation_response(request, "/admin/prompt-versions")
 
 
 @router.post("/prompt-versions/{version_id}/archive")
@@ -378,7 +385,7 @@ async def archive_prompt_version(
     _csrf: CsrfProtected,
 ) -> Response:
     await repos.prompt_versions.update(version_id, {"status": PromptStatus.ARCHIVED.value})
-    return _redirect("/admin/prompt-versions")
+    return mutation_response(request, "/admin/prompt-versions")
 
 
 @router.get("/prompt-templates/{template_id}/new-version")
@@ -416,7 +423,7 @@ async def create_prompt_version(
             "notes": notes or None,
         }
     )
-    return _redirect("/admin/prompt-templates")
+    return mutation_response(request, "/admin/prompt-templates")
 
 
 def _require(slug: str) -> AdminResource:
@@ -424,9 +431,3 @@ def _require(slug: str) -> AdminResource:
     if resource is None:
         raise NotFoundError("Unknown admin resource.")
     return resource
-
-
-def _redirect(location: str) -> Response:
-    response = Response(status_code=200)
-    response.headers["HX-Redirect"] = location
-    return response

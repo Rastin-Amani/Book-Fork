@@ -42,6 +42,7 @@ from app.exceptions import UpstreamError
 from app.logging import get_logger
 from app.observability.events import LOGIN, emit
 from app.schemas.auth import UserOut
+from app.web.responses import mutation_response
 from app.web.templating import render
 
 router = APIRouter(tags=["auth"])
@@ -215,12 +216,7 @@ def signup_page() -> RedirectResponse:
 @router.post("/login")
 def password_login_removed(request: Request) -> Response:
     """Passwords were removed. Cached/old forms land here — never 405/422."""
-    target = "/login?error=password"
-    if request.headers.get("HX-Request", "").lower() == "true":
-        response = Response(status_code=200)
-        response.headers["HX-Redirect"] = target
-        return response
-    return RedirectResponse(url=target, status_code=303)
+    return RedirectResponse(url="/login?error=password", status_code=303)
 
 
 # ---------------------------------------------------------------------------
@@ -283,8 +279,7 @@ async def logout(request: Request, ctx: CtxDep, _csrf: CsrfProtected) -> Respons
     token = getattr(request.state, "auth_token", None)
     if token:
         await ctx.auth.logout(token=token)
-    response: Response = Response(status_code=200)
-    response.headers["HX-Redirect"] = "/login"
+    response = mutation_response(request, "/login")
     ctx.sessions.clear_cookie(response)
     response.delete_cookie(OAUTH_STATE_COOKIE, path=OAUTH_STATE_COOKIE_PATH)
     return response
