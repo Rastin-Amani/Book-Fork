@@ -1,8 +1,21 @@
 # Changelog
 
 All notable changes to Book Fork. This project uses a phase-based build; the
-current release is **0.9.1** and is described below as delivered phases. Dates
+current release is **0.9.2** and is described below as delivered phases. Dates
 come from the project’s architecture decision records.
+
+## [0.9.2] — 2026-12-20
+
+**Status: brand asset refresh.**
+
+### Brand and documentation
+
+- Replace the favicon, PNG/ICO sizes, Apple touch icon, PWA/maskable icons,
+  web manifest colors and repository logo with the warm paper ink-fork mark.
+- Version icon and manifest links in the layouts so browsers refresh cached
+  favicons after a release.
+- Regenerate the eight README screenshots and the 1280x640 social preview from
+  the current warm paper interface.
 
 ## [0.9.1] — 2026-12-20
 
