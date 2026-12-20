@@ -6,6 +6,6 @@
     { "src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "/static/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
-  "theme_color": "#fafaf5",
-  "background_color": "#fafaf5"
+  "theme_color": "#fbf9f3",
+  "background_color": "#fbf9f3"
 }

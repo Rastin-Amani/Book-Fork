@@ -119,6 +119,8 @@ def test_web_shell_versions_static_assets(client: TestClient) -> None:
     response = client.get("/login")
     assert f"/static/app.css?v={__version__}" in response.text
     assert f"/static/app.js?v={__version__}" in response.text
+    assert f"/static/favicon.svg?v={__version__}" in response.text
+    assert f"/static/site.webmanifest?v={__version__}" in response.text
 
 
 def test_api_me_requires_auth(client: TestClient) -> None:
