@@ -1,8 +1,18 @@
 # Changelog
 
 All notable changes to Book Fork. This project uses a phase-based build; the
-current release is **0.9.0** and is described below as delivered phases. Dates
+current release is **0.9.1** and is described below as delivered phases. Dates
 come from the project’s architecture decision records.
+
+## [0.9.1] — 2026-12-20
+
+**Status: container build fix.**
+
+### Build
+
+- Create the `static/` output directory in `scripts/copy-build.mjs` before
+  publishing assets, so Docker builds from a clean checkout succeed and the
+  0.9 UI can be deployed.
 
 ## [0.9.0] — 2026-12-18
 

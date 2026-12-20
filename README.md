@@ -41,7 +41,7 @@
 </p>
 
 <p align="center">
-  <sub>v0.9.0 · pre-1.0 · MIT · 486 tests · CI runs ruff, mypy and pytest</sub>
+  <sub>v0.9.1 · pre-1.0 · MIT · 486 tests · CI runs ruff, mypy and pytest</sub>
 </p>
 
 <p align="center">
