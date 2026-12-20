@@ -16,6 +16,7 @@ import { brotliCompressSync, constants } from 'node:zlib';
 const root = resolve(import.meta.dirname, '..');
 const built = resolve(root, 'dist');
 const staticDir = resolve(root, 'static');
+mkdirSync(staticDir, { recursive: true });
 
 for (const name of ['app.css', 'app.js']) {
   copyFileSync(resolve(built, name), resolve(staticDir, name));
